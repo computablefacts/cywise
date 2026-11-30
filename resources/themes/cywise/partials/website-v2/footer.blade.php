@@ -7,11 +7,13 @@
         ($isEnglish ? 'Solutions' : 'Solutions') => [
             [$isEnglish ? 'Attack surface' : 'Surface d’attaque', route($routePrefix . 'solutions.attack-surface')],
             [$isEnglish ? 'Vulnerabilities' : 'Vulnérabilités', route($routePrefix . 'solutions.vulnerability-management')],
+            [$isEnglish ? 'Credentials' : 'Identifiants', route($routePrefix . 'solutions.credential-monitoring')],
             ['CyberBuddy', route($routePrefix . 'solutions.cyberbuddy')],
             ['Pentest', route($routePrefix . 'solutions.pentest')],
         ],
         ($isEnglish ? 'For whom' : 'Pour qui') => [
             [$isEnglish ? 'SMBs' : 'PME', route($routePrefix . 'audiences.smbs')],
+            ['Startups', route($routePrefix . 'audiences.startups')],
             [$isEnglish ? 'IT teams' : 'Équipes IT', route($routePrefix . 'audiences.it-teams')],
             [$isEnglish ? 'CISOs' : 'RSSI', route($routePrefix . 'audiences.cisos')],
             ['MSP', route($routePrefix . 'audiences.msps')],
