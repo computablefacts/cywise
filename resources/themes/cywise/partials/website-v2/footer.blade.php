@@ -23,7 +23,6 @@
             [$isEnglish ? 'The team' : 'L’équipe', route($routePrefix . 'company')],
             ['Blog', route($isEnglish ? 'blog.en' : 'blog')],
             [$isEnglish ? 'Pricing' : 'Tarifs', route($isEnglish ? 'website.en.pricing' : 'pricing')],
-            ['Contact', route($homeRoute) . '#cta'],
             [$isEnglish ? 'Legal notice' : 'Mentions légales', route('terms')],
             [$isEnglish ? 'Terms of use' : 'Conditions générales', route('terms')],
             [$isEnglish ? 'Privacy' : 'Confidentialité', route('privacy-policy')],
