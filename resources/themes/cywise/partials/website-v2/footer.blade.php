@@ -26,6 +26,7 @@
             [$isEnglish ? 'Legal notice' : 'Mentions légales', route('terms')],
             [$isEnglish ? 'Terms of use' : 'Conditions générales', route('terms')],
             [$isEnglish ? 'Privacy' : 'Confidentialité', route('privacy-policy')],
+            ['GitHub', setting('site.github')],
         ],
     ];
 @endphp
