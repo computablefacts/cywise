@@ -69,6 +69,8 @@
 
     @include('theme::partials.website-v2.footer', ['locale' => $locale])
 
+    @include('theme::partials.footer-scripts')
+
     @stack('website-v2-scripts')
 </body>
 </html>
