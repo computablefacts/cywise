@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Enums\AssetTypesEnum;
 use App\Traits\HasTenant;
-use Cache;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -204,14 +203,14 @@ class Asset extends Model
             ->exists();
     }
 
-    public function isIpAddressMissing(bool $invalidateCache = false): bool
+    public function isIpAddressMissing(): bool
     {
-        return empty($this->ipAddresses($invalidateCache));
+        return empty($this->ipAddresses());
     }
 
-    public function hasAgent(bool $invalidateCache = false): bool
+    public function hasAgent(): bool
     {
-        $ips = $this->ipAddresses($invalidateCache);
+        $ips = $this->ipAddresses();
         return !empty($ips) && YnhServer::whereIn('ip_address', $ips)->exists();
     }
 
@@ -220,13 +219,13 @@ class Asset extends Model
         return $this->type === AssetTypesEnum::IP;
     }
 
-    private function ipAddresses(bool $invalidateCache = false): array
+    private function ipAddresses(): array
     {
         if ($this->isIp()) {
             return [$this->asset];
         }
-
         if ($this->isDns()) {
+
             $scanIp = DB::table('am_ports')
                 ->join('am_scans', 'am_scans.id', '=', 'am_ports.scan_id')
                 ->where('am_scans.asset_id', $this->id)
@@ -238,66 +237,6 @@ class Asset extends Model
                 return [$scanIp];
             }
         }
-
-        $key = "ip_address:{$this->id}";
-        $dateKey = "ip_address_date:{$this->id}";
-
-        if ($invalidateCache) {
-            $cachedAt = Cache::get($dateKey);
-            if (!$cachedAt || now()->subDays(3)->timestamp >= $cachedAt) {
-                Cache::forget($key);
-                Cache::forget($dateKey);
-            }
-        }
-        return Cache::remember($key, now()->addDays(7), function () use ($dateKey) {
-            Cache::put($dateKey, now()->timestamp, now()->addDays(7));
-            return $this->resolveIpAddresses($this->asset);
-        });
-    }
-
-    private function resolveIpAddresses(string $domain, int $depth = 0): array
-    {
-        if ($depth > 10) {
-            return [];
-        }
-        try {
-            $records = dns_get_record($domain, DNS_A + DNS_AAAA);
-        } catch (\Throwable $e) {
-            \Log::warning("DNS IP resolution failed for {$domain}: {$e->getMessage()}");
-            return [];
-        }
-        if ($records !== false && !empty($records)) {
-            $ips = collect($records)
-                ->map(fn(array $record) => $record['ip'] ?? $record['ipv6'] ?? null)
-                ->filter()
-                ->unique()
-                ->values()
-                ->toArray();
-            if (!empty($ips)) {
-                return $ips;
-            }
-        }
-        try {
-            $records = dns_get_record($domain, DNS_CNAME);
-        } catch (\Throwable $e) {
-            \Log::warning("DNS CNAME resolution failed for {$domain}: {$e->getMessage()}");
-            return [];
-        }
-        if ($records === false || empty($records)) {
-            return [];
-        }
-        $ips = [];
-        $cnames = collect($records)
-            ->where('type', 'CNAME')
-            ->map(fn(array $record) => $record['target'] ?? null)
-            ->filter()
-            ->toArray();
-        foreach ($cnames as $cname) {
-            $ips = array_merge($ips, $this->resolveIpAddresses($cname, $depth + 1));
-        }
-        return collect($ips)
-            ->unique()
-            ->values()
-            ->toArray();
+        return [];
     }
 }
