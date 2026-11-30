@@ -118,7 +118,7 @@
       </ul>
       <ul class="flex items-center mt-10 space-x-5 lg:mt-0">
         <li>
-          <a href="{{ setting('site.github') }}" class="text-zinc-600 hover:text-zinc-900" target="_blank">
+          <a href="https://github.com/computablefacts/cywise/" class="text-zinc-600 hover:text-zinc-900" target="_blank">
             <span class="sr-only">GitHub</span>
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 16 16">
               <path
