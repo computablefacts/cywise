@@ -1,14 +1,14 @@
 <?php
     use function Laravel\Folio\{name};
     name('changelogs');
+?>
 
+@php
     $logs = \Wave\Changelog::orderBy('created_at', 'desc')->paginate(10);
 
     // use a dynamic layout based on whether or not the user is authenticated
     $layout = ((auth()->guest()) ? 'layouts.website-v2' : 'layouts.app');
-?>
 
-@php
     // The app layout already wraps the page in <main>
     $tag = $layout === 'layouts.website-v2' ? 'main' : 'div';
 @endphp

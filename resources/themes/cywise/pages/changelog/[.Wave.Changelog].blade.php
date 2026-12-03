@@ -1,12 +1,12 @@
 <?php
     use function Laravel\Folio\{name};
     name('changelog');
-    
-    // use a dynamic layout based on whether or not the user is authenticated
-    $layout = ((auth()->guest()) ? 'layouts.website-v2' : 'layouts.app');
 ?>
 
 @php
+    // use a dynamic layout based on whether or not the user is authenticated
+    $layout = ((auth()->guest()) ? 'layouts.website-v2' : 'layouts.app');
+
     // The app layout already wraps the page in <main>
     $tag = $layout === 'layouts.website-v2' ? 'main' : 'div';
 @endphp
