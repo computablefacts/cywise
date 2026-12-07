@@ -46,12 +46,14 @@ render(function (Request $request) {
       return [0, -$alerts->filter->isHigh()->count(), -$alerts->filter->isMedium()->count(), -$alerts->filter->isLow()->count()];
     };
 
-    // Assets grouped by root domain, biggest groups first, then single rows by name (not by date):
-    //   acme.example (5 subdomains), example.com (2 subdomains), 10.10.10.0, 203.0.113.10, solo.org
+    // Assets grouped by root domain. Groups and single rows: most vulnerable (high, then medium,
+    // then low, across the whole group) first. Ties (and rows without vulnerability) by name:
+    //   example.com (1 high), solo.org (2 medium), 10.10.10.0, 203.0.113.10, acme.example, zeta.io
     $entries = $assetRows
       ->groupBy(fn($row) => $row['_asset']->tld() ?? "asset-{$row['_asset']->id}")
       ->map(function ($group, $key) use ($rank) {
         [$roots, $children] = $group->partition(fn($row) => $row['_asset']->asset === $key);
+        $alerts = $group->flatMap(fn($row) => $row['_alerts']);
         return [
           'name' => $group->count() > 1 ? $key : $group->first()['_asset']->asset,
           'size' => $group->count(),
@@ -60,9 +62,10 @@ render(function (Request $request) {
             ->sort(fn($a, $b) => $rank($a) <=> $rank($b) ?: strnatcasecmp($a['_asset']->asset, $b['_asset']->asset))
             ->values(),
           'row' => $group->first(),
+          'rank' => [-$alerts->filter->isHigh()->count(), -$alerts->filter->isMedium()->count(), -$alerts->filter->isLow()->count()],
         ];
       })
-      ->sort(fn($a, $b) => $b['size'] <=> $a['size'] ?: strnatcasecmp($a['name'], $b['name']))
+      ->sort(fn($a, $b) => $a['rank'] <=> $b['rank'] ?: strnatcasecmp($a['name'], $b['name']))
       ->values();
 
     $serverRows = $serverRows->sort(fn($a, $b) => strnatcasecmp($a['_server']->name, $b['_server']->name));
