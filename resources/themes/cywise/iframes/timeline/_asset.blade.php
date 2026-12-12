@@ -24,7 +24,7 @@
     $alerts->contains(fn($a) => $a->isLow()) => 'low',
     default => null,
   };
-  $tags = $asset->tags()->orderBy('tag')->get();
+  $tags = $asset->tags;
 
   // Count color follows the worst severity (e.g. 1 high + 2 medium => red)
   $countColor = match ($worst) {
@@ -37,13 +37,13 @@
   // Monitoring sources, shown in the meta line instead of badges
   $sources = array_filter([
     $asset->is_monitored ? __('Scanner') : __('Not monitored'),
-    $asset->hasAgent() ? __('Agent') : null,
+    $asset->getAttribute('has_agent') ? __('Agent') : null,
   ]);
 
   // Row: a single warning icon (tooltip). Panel: full texts.
   $warnings = array_filter([
-    $asset->isProtectedByCloudflare() ? __('This asset seems protected by Cloudflare. Do not forget to whitelist <a href="/ips-v4.txt" target="_blank">our IP addresses</a>.') : null,
-    $asset->isIpAddressMissing() ? __('This asset is not associated with any IP address.') : null,
+    $asset->is_protected_by_cloudflare ? __('This asset seems protected by Cloudflare. Do not forget to whitelist <a href="/ips-v4.txt" target="_blank">our IP addresses</a>.') : null,
+    $asset->is_ip_address_missing ? __('This asset is not associated with any IP address.') : null,
   ]);
 
   $meta = implode(' · ', $sources) . ' · ' . __('Added by :user on :date', ['user' => $asset->createdBy?->name ?? '-', 'date' => $date]);

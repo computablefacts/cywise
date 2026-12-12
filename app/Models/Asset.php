@@ -58,6 +58,9 @@ class Asset extends Model
         'updated_at' => 'datetime',
     ];
 
+    /** @var array $appends */
+    protected $appends = ['ip_addresses', 'has_agent', 'is_protected_by_cloudflare', 'is_ip_address_missing'];
+
     public function trial(): BelongsTo
     {
         return $this->belongsTo(Trial::class, 'ynh_trial_id', 'id');
@@ -170,12 +173,20 @@ class Asset extends Model
 
     public function isIpAddressMissing(): bool
     {
-        return empty($this->ipAddresses());
+        return empty($this->ip_addresses);
     }
 
     public function hasAgent(): bool
     {
-        $ips = $this->ipAddresses();
+        return $this->has_agent;
+    }
+
+    public function getHasAgentAttribute(): bool
+    {
+        if (array_key_exists('has_agent', $this->attributes)) {
+            return (bool)$this->attributes['has_agent'];
+        }
+        $ips = $this->ip_addresses;
         return !empty($ips) && YnhServer::whereIn('ip_address', $ips)->exists();
     }
 
@@ -184,8 +195,27 @@ class Asset extends Model
         return $this->type === AssetTypesEnum::IP;
     }
 
-    private function ipAddresses(): array
+    public function getIsProtectedByCloudflareAttribute(): bool
     {
+        if (array_key_exists('is_protected_by_cloudflare', $this->attributes)) {
+            return (bool)$this->attributes['is_protected_by_cloudflare'];
+        }
+        return $this->isProtectedByCloudflare();
+    }
+
+    public function getIsIpAddressMissingAttribute(): bool
+    {
+        if (array_key_exists('is_ip_address_missing', $this->attributes)) {
+            return (bool)$this->attributes['is_ip_address_missing'];
+        }
+        return empty($this->ip_addresses);
+    }
+
+    public function getIpAddressesAttribute(): array
+    {
+        if ($this->relationLoaded('ip_addresses')) {
+            return $this->getRelation('ip_addresses');
+        }
         if ($this->isIp()) {
             return [$this->asset];
         }

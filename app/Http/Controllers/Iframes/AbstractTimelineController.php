@@ -20,6 +20,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -269,11 +270,55 @@ abstract class AbstractTimelineController extends Controller
                 });
         };
 
-        $items = $filter(Asset::query())->get();
+        $items = $filter(Asset::query()->with(['tags']))->get();
+
+        // Batch load IPs for all assets to avoid N+1 in ipAddresses() / hasAgent()
+        $assetIps = DB::table('am_ports')
+            ->join('am_scans', 'am_scans.id', '=', 'am_ports.scan_id')
+            ->whereIn('am_scans.asset_id', $items->pluck('id'))
+            ->whereNotNull('am_scans.ports_scan_ends_at')
+            ->select('am_scans.asset_id', 'am_ports.ip', 'am_scans.ports_scan_ends_at')
+            ->orderByDesc('am_scans.ports_scan_ends_at')
+            ->get()
+            ->groupBy('asset_id')
+            ->map(fn($scans) => [$scans->first()->ip]);
+
+        $items->each(function (Asset $asset) use ($assetIps) {
+            if ($asset->isIp()) {
+                $asset->setRelation('ip_addresses', [$asset->asset]);
+            } else {
+                $asset->setRelation('ip_addresses', $assetIps->get($asset->id) ?? []);
+            }
+        });
+
+        // Batch load Agent status
+        $allIps = $items->pluck('ip_addresses')->flatten()->unique()->filter()->values();
+        $serversWithAgent = YnhServer::whereIn('ip_address', $allIps)->pluck('ip_address')->toBase();
+
+        // Batch load Cloudflare protection status
+        $cloudflareAssets = DB::table('am_ports')
+            ->join('am_ports_tags', 'am_ports.id', '=', 'am_ports_tags.port_id')
+            ->join('am_scans', 'am_scans.id', '=', 'am_ports.scan_id')
+            ->whereIn('am_scans.asset_id', $items->pluck('id'))
+            ->where('am_ports_tags.tag', 'like', '%cloudflare%')
+            ->distinct()
+            ->pluck('am_scans.asset_id')
+            ->toBase();
+
+        $items->each(function (Asset $asset) use ($serversWithAgent, $cloudflareAssets) {
+            $hasAgent = collect($asset->ip_addresses)->intersect($serversWithAgent)->isNotEmpty();
+            $asset->setAttribute('has_agent', $hasAgent);
+
+            $asset->setAttribute('is_protected_by_cloudflare', $cloudflareAssets->contains($asset->id));
+            $asset->setAttribute('is_ip_address_missing', empty($asset->ip_addresses));
+
+            // Ensure these computed attributes are NOT synced back to DB on save()
+            $asset->syncOriginalAttributes(['has_agent', 'is_protected_by_cloudflare', 'is_ip_address_missing']);
+        });
 
         if ($monitoringType) {
             $items = $items->filter(function (Asset $asset) use ($monitoringType) {
-                $hasAgent = $asset->hasAgent();
+                $hasAgent = $asset->getAttribute('has_agent');
                 return $monitoringType === 'internal' ? $hasAgent : !$hasAgent;
             });
         }
@@ -287,17 +332,19 @@ abstract class AbstractTimelineController extends Controller
         } else if ($status === 'monitored') {
             $items = $items->where('is_monitored', true);
         }
+        $allAlerts = Alert::forAssets($items)->get()->groupBy('asset_id');
+
         return [
             'nb_monitored' => $nbMonitored,
             'nb_monitorable' => $nbMonitorable,
-            'items' => $items->map(function (Asset $asset) {
+            'items' => $items->map(function (Asset $asset) use ($allAlerts) {
 
                 $timestamp = $asset->created_at->utc()->format('Y-m-d H:i:s');
                 $date = Str::before($timestamp, ' ');
                 $time = Str::beforeLast(Str::after($timestamp, ' '), ':');
 
                 $alerts = $asset->is_monitored ?
-                    $asset->alerts()->get()->filter(fn(Alert $alert) => $alert->is_hidden === 0) :
+                    ($allAlerts->get($asset->id) ?? collect())->filter(fn(Alert $alert) => $alert->is_hidden === 0) :
                     collect();
 
                 return [
