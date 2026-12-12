@@ -6,6 +6,7 @@ use App\Http\Requests\JsonRpcRequest;
 use App\Models\Alert;
 use App\Models\Asset;
 use App\Models\HiddenAlert;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Sajya\Server\Procedure;
 
@@ -24,11 +25,50 @@ class VulnerabilitiesProcedure extends Procedure
     )]
     public function counts(JsonRpcRequest $request): array
     {
-        $assets = Asset::query()->where('is_monitored', true)->get();
+        $hiddenAlerts = HiddenAlert::whereNotNull('uid')
+            ->orWhereNotNull('type')
+            ->orWhereNotNull('title')
+            ->get();
+
+        $hiddenUids = $hiddenAlerts->filter(fn(HiddenAlert $marker) => !empty($marker->uid))->map(fn(HiddenAlert $marker) => $marker->uid);
+        $hiddenTypes = $hiddenAlerts->filter(fn(HiddenAlert $marker) => !empty($marker->type))->map(fn(HiddenAlert $marker) => $marker->type);
+        $hiddenTitles = $hiddenAlerts->filter(fn(HiddenAlert $marker) => !empty($marker->title))->map(fn(HiddenAlert $marker) => addslashes($marker->title));
+
+        $ifUids = $hiddenUids->isEmpty() ? 'false' : "am_alerts.uid IN ('{$hiddenUids->join("','")}')";
+        $ifTypes = $hiddenTypes->isEmpty() ? 'false' : "am_alerts.type IN ('{$hiddenTypes->join("','")}')";
+        $ifTitles = $hiddenTitles->isEmpty() ? 'false' : "am_alerts.title IN ('{$hiddenTitles->join("','")}')";
+        $case = "CASE WHEN {$ifUids} OR {$ifTypes} OR {$ifTitles} THEN true ELSE false END AS is_hidden";
+
+        $base = Alert::select('am_alerts.*', DB::raw($case))
+            ->join('am_ports', 'am_ports.id', '=', 'am_alerts.port_id')
+            ->join('am_scans', 'am_scans.id', '=', 'am_ports.scan_id')
+            ->join('am_assets', 'am_assets.cur_scan_id', '=', 'am_scans.ports_scan_id')
+            ->where('am_assets.is_monitored', true)
+            ->where('am_alerts.false_positive', false);
+
+        $withRowNum = Alert::query()
+            ->fromSub($base, 'base_alerts')
+            ->select([
+                'base_alerts.*',
+                DB::raw("ROW_NUMBER() OVER (PARTITION BY COALESCE(base_alerts.uid, CAST(base_alerts.id AS CHAR))) AS rn"),
+            ]);
+
+        $deduped = Alert::query()
+            ->fromSub($withRowNum, 'alerts_dedup')
+            ->where('rn', 1)
+            ->where('is_hidden', false);
+
+        $counts = Alert::query()
+            ->fromSub($deduped, 'final_alerts')
+            ->select('level', DB::raw('count(*) as aggregate'))
+            ->groupBy('level')
+            ->get()
+            ->pluck('aggregate', 'level');
+
         return [
-            'high' => $assets->map(fn(Asset $asset) => $asset->alertsWithCriticalityHigh()->count())->sum(),
-            'medium' => $assets->map(fn(Asset $asset) => $asset->alertsWithCriticalityMedium()->count())->sum(),
-            'low' => $assets->map(fn(Asset $asset) => $asset->alertsWithCriticalityLow()->count())->sum(),
+            'high' => ($counts['Critical'] ?? 0) + ($counts['High'] ?? 0),
+            'medium' => $counts['Medium'] ?? 0,
+            'low' => $counts['Low'] ?? 0,
         ];
     }
 
