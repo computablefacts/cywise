@@ -195,5 +195,6 @@ Validate credentials and reject invalid login attempts without exposing account 
    2. Run Develop again for these sub-items.
 9. When the user approves the changes:
    1. Set the Item and all sub-items to `done` status: `gh issue edit <ID> --remove-label "review" --add-label "done"`
-   2. Merge the branch into the base branch: `git switch <base-branch> && git merge --no-ff issue/<main-ID>`
+   2. Merge the branch into the base branch: `git switch <base-branch> && git merge issue/<main-ID>`
    3. Close the GitHub Issues: `gh issue close <ID>`
+   4. Delete the branch: `git branch -d issue/<main-ID>`
