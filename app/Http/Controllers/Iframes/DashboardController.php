@@ -5,17 +5,19 @@ namespace App\Http\Controllers\Iframes;
 use App\Http\Controllers\Controller;
 use App\Http\Procedures\AssetsProcedure;
 use App\Http\Procedures\EventsProcedure;
-use App\Http\Procedures\HoneypotsProcedure;
 use App\Http\Procedures\VulnerabilitiesProcedure;
 use App\Http\Requests\JsonRpcRequest;
 use App\Models\Alert;
 use App\Models\Asset;
+use App\Models\HiddenAlert;
 use App\Models\Honeypot;
+use App\Models\HoneypotEvent;
 use App\Models\Leak;
 use App\Models\YnhServer;
-use Wave\Page;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Wave\Page;
 
 class DashboardController extends Controller
 {
@@ -52,25 +54,43 @@ class DashboardController extends Controller
             ['calendar_time', 'desc'],
         ])->values()->take(5);
 
-        $procedure = new VulnerabilitiesProcedure();
+        $hiddenAlerts = HiddenAlert::whereNotNull('uid')
+            ->orWhereNotNull('type')
+            ->orWhereNotNull('title')
+            ->get();
 
+        $hiddenUids = $hiddenAlerts->filter(fn(HiddenAlert $marker) => !empty($marker->uid))->map(fn(HiddenAlert $marker) => $marker->uid);
+        $hiddenTypes = $hiddenAlerts->filter(fn(HiddenAlert $marker) => !empty($marker->type))->map(fn(HiddenAlert $marker) => $marker->type);
+        $hiddenTitles = $hiddenAlerts->filter(fn(HiddenAlert $marker) => !empty($marker->title))->map(fn(HiddenAlert $marker) => addslashes($marker->title));
+
+        $ifUids = $hiddenUids->isEmpty() ? 'false' : "am_alerts.uid IN ('{$hiddenUids->join("','")}')";
+        $ifTypes = $hiddenTypes->isEmpty() ? 'false' : "am_alerts.type IN ('{$hiddenTypes->join("','")}')";
+        $ifTitles = $hiddenTitles->isEmpty() ? 'false' : "am_alerts.title IN ('{$hiddenTitles->join("','")}')";
+        $case = "CASE WHEN {$ifUids} OR {$ifTypes} OR {$ifTitles} THEN true ELSE false END AS is_hidden";
+
+        $procedure = new VulnerabilitiesProcedure();
         $counts = $procedure->counts(JsonRpcRequest::createFrom($request));
         $nbVulnsHigh = $counts['high'];
         $nbVulnsMedium = $counts['medium'];
         $nbVulnsLow = $counts['low'];
 
-        $req = JsonRpcRequest::createFrom($request);
-        $req->merge(['level' => 'high']);
-        $alerts = $procedure->list($req)['high'];
-
-        if ($alerts->count() < 5) {
-            $req->merge(['level' => 'medium']);
-            $alerts = $alerts->concat($procedure->list($req)['medium']);
-        }
-        if ($alerts->count() < 5) {
-            $req->merge(['level' => 'low']);
-            $alerts = $alerts->concat($procedure->list($req)['low']);
-        }
+        $todo = Alert::select('am_alerts.*', DB::raw($case))
+            ->join('am_ports', 'am_ports.id', '=', 'am_alerts.port_id')
+            ->join('am_scans', 'am_scans.id', '=', 'am_ports.scan_id')
+            ->join('am_assets', 'am_assets.cur_scan_id', '=', 'am_scans.ports_scan_id')
+            ->where('am_assets.is_monitored', true)
+            ->where('am_alerts.false_positive', false)
+            ->whereRaw("NOT ({$ifUids} OR {$ifTypes} OR {$ifTitles})")
+            ->orderByRaw("CASE 
+                WHEN level = 'Critical' THEN 0 
+                WHEN level = 'High' THEN 1 
+                WHEN level = 'Medium' THEN 2 
+                WHEN level = 'Low' THEN 3 
+                ELSE 4 
+            END")
+            ->orderBy('id', 'desc')
+            ->limit(5)
+            ->get();
 
         $leaks = Leak::orderByDesc('leak_date')
             ->limit(10)
@@ -82,42 +102,27 @@ class DashboardController extends Controller
             ->unique('title')
             ->values();
 
-        $todo = $alerts->sortBy(function (Alert $alert) {
-            if ($alert->isCritical()) {
-                return 0;
-            }
-            if ($alert->isHigh()) {
-                return 1;
-            }
-            if ($alert->isMedium()) {
-                return 2;
-            }
-            if ($alert->isLow()) {
-                return 3;
-            }
-            return 4;
-        })
-            ->values()
-            ->take(5);
-
         $allHoneypots = Honeypot::all();
         $honeypotIds = $allHoneypots->pluck('id');
         $cywiseIpAddresses = config('towerify.adversarymeter.ip_addresses');
         $cutOffTime = \Carbon\Carbon::now()->startOfDay()->subMonth();
 
-        $allCounts = HoneypotEvent::select(
-            'honeypot_id',
-            DB::raw("DATE_FORMAT(timestamp, '%Y-%m-%d') AS date"),
-            DB::raw("SUM(CASE WHEN human = 1 OR targeted = 1 THEN 1 ELSE 0 END) AS human_or_targeted"),
-            DB::raw("SUM(CASE WHEN human = 0 AND targeted = 0 THEN 1 ELSE 0 END) AS not_human_or_targeted")
-        )
-            ->whereIn('honeypot_id', $honeypotIds)
-            ->where('timestamp', '>=', $cutOffTime)
-            ->whereNotIn('am_honeypots_events.ip', $cywiseIpAddresses)
-            ->groupBy('honeypot_id', 'date')
-            ->orderBy('date', 'desc')
-            ->get()
-            ->groupBy('honeypot_id');
+        $allCounts = collect();
+        if ($honeypotIds->isNotEmpty()) {
+            $allCounts = HoneypotEvent::select(
+                'honeypot_id',
+                DB::raw("DATE_FORMAT(timestamp, '%Y-%m-%d') AS date"),
+                DB::raw("SUM(CASE WHEN human = 1 OR targeted = 1 THEN 1 ELSE 0 END) AS human_or_targeted"),
+                DB::raw("SUM(CASE WHEN human = 0 AND targeted = 0 THEN 1 ELSE 0 END) AS not_human_or_targeted")
+            )
+                ->whereIn('honeypot_id', $honeypotIds)
+                ->where('timestamp', '>=', $cutOffTime)
+                ->whereNotIn('am_honeypots_events.ip', $cywiseIpAddresses)
+                ->groupBy('honeypot_id', 'date')
+                ->orderBy('date', 'desc')
+                ->get()
+                ->groupBy('honeypot_id');
+        }
 
         $honeypots = $allHoneypots
             ->map(function (Honeypot $honeypot) use ($allCounts) {
@@ -130,6 +135,7 @@ class DashboardController extends Controller
                 $max = collect($counts)->max(fn($count) => $count['human_or_targeted'] + $count['not_human_or_targeted']);
                 $sum = collect($counts)->sum(fn($count) => $count['human_or_targeted'] + $count['not_human_or_targeted']);
                 return [
+                    'id' => $honeypot->id,
                     'name' => $honeypot->dns,
                     'type' => $honeypot->cloud_sensor,
                     'counts' => $counts,
@@ -142,26 +148,26 @@ class DashboardController extends Controller
             ->take(3)
             ->toArray();
 
-        $topHoneypotIds = collect($honeypots)->map(function ($h) use ($allHoneypots) {
-            return $allHoneypots->firstWhere('dns', $h['name'])?->id;
-        })->filter()->values();
+        $topHoneypotIds = collect($honeypots)->pluck('id')->filter()->values();
 
-        $allEvents = HoneypotEvent::select(
-            'am_honeypots_events.*',
-            DB::raw("CASE WHEN am_attackers.name IS NULL THEN '-' ELSE am_attackers.name END AS internal_name"),
-            DB::raw("CASE WHEN am_attackers.id IS NULL THEN '-' ELSE am_attackers.id END AS attacker_id"),
-        )
-            ->whereIn('honeypot_id', $topHoneypotIds)
-            ->whereNotIn('ip', $cywiseIpAddresses)
-            ->leftJoin('am_attackers', 'am_attackers.id', '=', 'am_honeypots_events.attacker_id')
-            ->orderBy('timestamp', 'desc')
-            ->get()
-            ->groupBy('honeypot_id');
+        $allEvents = collect();
+        if ($topHoneypotIds->isNotEmpty()) {
+            $allEvents = HoneypotEvent::select(
+                'am_honeypots_events.*',
+                DB::raw("CASE WHEN am_attackers.name IS NULL THEN '-' ELSE am_attackers.name END AS internal_name"),
+                DB::raw("CASE WHEN am_attackers.id IS NULL THEN '-' ELSE am_attackers.id END AS attacker_id"),
+            )
+                ->whereIn('honeypot_id', $topHoneypotIds)
+                ->whereNotIn('ip', $cywiseIpAddresses)
+                ->leftJoin('am_attackers', 'am_attackers.id', '=', 'am_honeypots_events.attacker_id')
+                ->orderBy('timestamp', 'desc')
+                ->get()
+                ->groupBy('honeypot_id');
+        }
 
         $mostRecentHoneypotEvents = collect($honeypots)
-            ->map(function (array $h) use ($allHoneypots, $allEvents) {
-                $honeypot = $allHoneypots->firstWhere('dns', $h['name']);
-                $events = ($allEvents->get($honeypot->id) ?? collect())
+            ->map(function (array $h) use ($allEvents) {
+                $events = ($allEvents->get($h['id']) ?? collect())
                     ->take(5)
                     ->map(function (HoneypotEvent $event) {
                         return [
