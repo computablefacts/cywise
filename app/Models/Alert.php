@@ -65,10 +65,14 @@ class Alert extends Model
 
     public static function forAssets(?Collection $assets = null): Builder
     {
-        $hiddenAlerts = HiddenAlert::whereNotNull('uid')
-            ->orWhereNotNull('type')
-            ->orWhereNotNull('title')
-            ->get();
+        static $cachedHiddenAlerts = null;
+        if ($cachedHiddenAlerts === null) {
+            $cachedHiddenAlerts = HiddenAlert::whereNotNull('uid')
+                ->orWhereNotNull('type')
+                ->orWhereNotNull('title')
+                ->get();
+        }
+        $hiddenAlerts = $cachedHiddenAlerts;
         $hiddenUids = $hiddenAlerts
             ->filter(fn(HiddenAlert $marker) => !empty($marker->uid))
             ->map(fn(HiddenAlert $marker) => $marker->uid);

@@ -334,6 +334,8 @@ abstract class AbstractTimelineController extends Controller
         }
         $allAlerts = Alert::forAssets($items)->get()->groupBy('asset_id');
 
+        $items->load(['createdBy', 'tags']);
+
         return [
             'nb_monitored' => $nbMonitored,
             'nb_monitorable' => $nbMonitorable,

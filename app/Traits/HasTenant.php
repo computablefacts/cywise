@@ -23,11 +23,21 @@ trait HasTenant
         static::addGlobalScope('tenant_scope', function (Builder $builder) {
 
             $user = Auth::user();
-            $tenantId = $user?->tenant_id;
+            static $cachedTenantId = -1;
+            static $cachedCustomerId = -1;
+            static $cachedEmail = null;
+
+            if ($cachedTenantId === -1) {
+                $cachedTenantId = $user?->tenant_id;
+                $cachedCustomerId = $user?->customer_id;
+                $cachedEmail = $user?->email;
+            }
+
+            $tenantId = $cachedTenantId;
 
             if ($tenantId) {
 
-                $customerId = $user->customer_id;
+                $customerId = $cachedCustomerId;
 
                 if ($customerId) {
                     $users = User::select('id')->where('tenant_id', $tenantId)->where('customer_id', $customerId);
@@ -40,7 +50,7 @@ trait HasTenant
 
                 if ($builder->getModel()->getTable() === 'am_assets') {
                     // Get all hashes (= shares) for current user
-                    $hashes = AssetTagHash::withoutGlobalScope('tenant_scope')->where('hash', '=', $user->email)->get();
+                    $hashes = AssetTagHash::withoutGlobalScope('tenant_scope')->where('hash', '=', $cachedEmail)->get();
 
                     if ($hashes->isNotEmpty()) {
                         // Pre-fetch all sharing users and their tenant IDs to avoid N+1 queries
