@@ -41,18 +41,32 @@ trait HasTenant
                 if ($builder->getModel()->getTable() === 'am_assets') {
                     // Get all hashes (= shares) for current user
                     $hashes = AssetTagHash::withoutGlobalScope('tenant_scope')->where('hash', '=', $user->email)->get();
-                    // dump('---- $hashes->toArray() ----');
-                    // dump($hashes->toArray());
 
-                    // Get all tags from hashes (tag and hash should have the same created_by ID !?!)
-                    $tags = $hashes->flatMap(function ($hash) {
-                        $sharingUser = User::where('id', $hash->created_by)->first();
-                        $sharingTenantUsers = User::select('id')->where('tenant_id', $sharingUser->tenant_id);
-                        return AssetTag::withoutGlobalScope('tenant_scope')
-                            ->where('tag', $hash->tag)
-                            ->whereIn('created_by', $sharingTenantUsers)
-                            ->get();
-                    });
+                    if ($hashes->isNotEmpty()) {
+                        // Pre-fetch all sharing users and their tenant IDs to avoid N+1 queries
+                        $sharingUserIds = $hashes->pluck('created_by')->unique();
+                        $sharingTenants = User::whereIn('id', $sharingUserIds)
+                            ->select('id', 'tenant_id')
+                            ->get()
+                            ->groupBy('tenant_id');
+
+                        $tags = collect();
+                        foreach ($sharingTenants as $tenantId => $sharingUsers) {
+                            $hashesForTenant = $hashes->whereIn('created_by', $sharingUsers->pluck('id'));
+                            $tagNames = $hashesForTenant->pluck('tag')->unique();
+
+                            $sharingTenantUsers = User::select('id')->where('tenant_id', $tenantId);
+
+                            $tags = $tags->concat(
+                                AssetTag::withoutGlobalScope('tenant_scope')
+                                    ->whereIn('tag', $tagNames)
+                                    ->whereIn('created_by', $sharingTenantUsers)
+                                    ->get()
+                            );
+                        }
+                    } else {
+                        $tags = collect();
+                    }
                     // dump('---- $tags->toArray() ----');
                     // dump($tags->toArray());
 
