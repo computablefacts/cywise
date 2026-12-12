@@ -9,6 +9,7 @@ use App\Models\Conversation;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\CywiseSeeder;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Tests\TestCaseWithDb;
 
@@ -69,6 +70,36 @@ class CyberBuddyProcedureTest extends TestCaseWithDb
 
     public function test_cyberbuddy_monitors_existing_asset()
     {
+        Http::fake([
+            '*/chat/completions' => Http::sequence()
+                ->push([
+                    'choices' => [
+                        [
+                            'message' => [
+                                'content' => json_encode([
+                                    'thought' => 'I will call the monitor action for existing.com.',
+                                    'action_name' => 'assets@monitor',
+                                    'action_input' => json_encode(['asset' => 'existing.com']),
+                                ]),
+                            ],
+                        ],
+                    ],
+                ])
+                ->push([
+                    'choices' => [
+                        [
+                            'message' => [
+                                'content' => json_encode([
+                                    'thought' => 'The asset is now monitored, I will respond to the user.',
+                                    'action_name' => 'respond_to_user',
+                                    'action_input' => 'I am now monitoring existing.com',
+                                ]),
+                            ],
+                        ],
+                    ],
+                ]),
+        ]);
+
         $this->actingAs($this->user);
 
         /** @var Conversation $conversation */
@@ -104,6 +135,36 @@ class CyberBuddyProcedureTest extends TestCaseWithDb
 
     public function test_cyberbuddy_creates_and_monitors_non_existing_asset()
     {
+        Http::fake([
+            '*/chat/completions' => Http::sequence()
+                ->push([
+                    'choices' => [
+                        [
+                            'message' => [
+                                'content' => json_encode([
+                                    'thought' => 'I will call the create action for new-asset.com.',
+                                    'action_name' => 'assets@create',
+                                    'action_input' => json_encode(['asset' => 'new-asset.com', 'watch' => true]),
+                                ]),
+                            ],
+                        ],
+                    ],
+                ])
+                ->push([
+                    'choices' => [
+                        [
+                            'message' => [
+                                'content' => json_encode([
+                                    'thought' => 'The asset is now created and monitored, I will respond to the user.',
+                                    'action_name' => 'respond_to_user',
+                                    'action_input' => 'I am now monitoring new-asset.com',
+                                ]),
+                            ],
+                        ],
+                    ],
+                ]),
+        ]);
+
         $this->actingAs($this->user);
 
         /** @var Conversation $conversation */

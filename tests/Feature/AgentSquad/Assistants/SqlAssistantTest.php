@@ -8,6 +8,7 @@ use App\Models\Table;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCaseWithDb;
 
 class SqlAssistantTest extends TestCaseWithDb
@@ -29,6 +30,18 @@ class SqlAssistantTest extends TestCaseWithDb
 
     public function test_sql_assistant_generates_sql()
     {
+        Http::fake([
+            '*' => Http::response([
+                'choices' => [
+                    [
+                        'message' => [
+                            'content' => 'SELECT COUNT(*) FROM users',
+                        ],
+                    ],
+                ],
+            ]),
+        ]);
+
         Prompt::create([
             'name' => 'default_clickhouse_query_generation',
             'template' => "Given the schema:\n{SCHEMA}\n\nGenerate a SQL query for: {QUESTION}. Respond only with SQL.",

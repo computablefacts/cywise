@@ -7,6 +7,7 @@ use App\Enums\LanguageEnum;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Tests\TestCaseWithDb;
 
@@ -29,6 +30,16 @@ class ChunkAssistantTest extends TestCaseWithDb
 
     public function test_chunk_assistant_embedding_returns_array_of_floats()
     {
+        Http::fake([
+            '*/embeddings' => Http::response([
+                'data' => [
+                    [
+                        'embedding' => array_fill(0, 1024, 0.1),
+                    ],
+                ],
+            ]),
+        ]);
+
         $assistant = ChunkAssistant::use()
             ->withChunk('Ceci est un test pour les embeddings.');
 
@@ -45,6 +56,18 @@ class ChunkAssistantTest extends TestCaseWithDb
 
     public function test_chunk_assistant_translate_returns_translated_text()
     {
+        Http::fake([
+            '*/chat/completions' => Http::response([
+                'choices' => [
+                    [
+                        'message' => [
+                            'content' => 'Bonjour monde',
+                        ],
+                    ],
+                ],
+            ]),
+        ]);
+
         $assistant = ChunkAssistant::use()
             ->withChunk('Hello world')
             ->withLang(LanguageEnum::ENGLISH);
@@ -62,6 +85,25 @@ class ChunkAssistantTest extends TestCaseWithDb
 
     public function test_chunk_assistant_hypothetical_questions_returns_array()
     {
+        Http::fake([
+            '*/chat/completions' => Http::response([
+                'choices' => [
+                    [
+                        'message' => [
+                            'content' => "Quelle est la capitale de la France ?\nEst-ce que Paris est une belle ville ?",
+                        ],
+                    ],
+                ],
+            ]),
+            '*/embeddings' => Http::response([
+                'data' => [
+                    [
+                        'embedding' => array_fill(0, 1024, 0.1),
+                    ],
+                ],
+            ]),
+        ]);
+
         $assistant = ChunkAssistant::use()
             ->withChunk('La capitale de la France est Paris. C\'est une ville magnifique.')
             ->withLang(LanguageEnum::FRENCH);

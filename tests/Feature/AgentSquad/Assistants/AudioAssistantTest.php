@@ -29,9 +29,12 @@ class AudioAssistantTest extends TestCaseWithDb
         $wav_content = base64_decode($this->wav());
         $audioUrl = 'https://example.com/audio.wav';
 
-        // Fake the audio download
+        // Fake the audio download and DeepInfra transcription
         Http::fake([
             $audioUrl => Http::response($wav_content, 200, ['Content-Type' => 'audio/wav']),
+            '*/inference/openai/whisper-large-v3-turbo' => Http::response([
+                'text' => 'this is a test of me recording my voice',
+            ]),
         ]);
 
         $assistant = AudioAssistant::use()

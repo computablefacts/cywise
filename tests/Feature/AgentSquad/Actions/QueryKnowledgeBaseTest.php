@@ -8,6 +8,7 @@ use App\Models\Chunk;
 use App\Models\File;
 use App\Models\Tenant;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Tests\TestCaseWithDb;
 
@@ -129,6 +130,40 @@ class QueryKnowledgeBaseTest extends TestCaseWithDb
 
     public function test_french_questions_trigger_anssi_lookup(): void
     {
+        Http::fake([
+            '*/chat/completions' => Http::sequence()
+                ->push([
+                    'choices' => [[
+                        'message' => [
+                            'content' => json_encode([
+                                'lang' => 'french',
+                                'question_en' => 'Can I use a USB key?',
+                                'question_fr' => 'Ai-je le droit d\'utiliser une clef USB ?',
+                                'keywords_en' => [['USB']],
+                                'keywords_fr' => [['USB']],
+                            ]),
+                        ],
+                    ]],
+                ])
+                ->push([
+                    'choices' => [[
+                        'message' => [
+                            'content' => 'Une clé USB peut être utilisée, mais avec des précautions : ne pas utiliser de clés inconnues, et limiter l\'usage de clés dont l\'intégrité n\'est pas garantie en les scannant avec un antivirus. [[Memo A0]]',
+                        ],
+                    ]],
+                ])
+                ->push([
+                    'choices' => [[
+                        'message' => [
+                            'content' => 'YES',
+                        ],
+                    ]],
+                ]),
+            '*/embeddings' => Http::response([
+                'data' => [['embedding' => array_fill(0, 1024, 0.1)]],
+            ]),
+        ]);
+
         $action = new QueryKnowledgeBase();
         $answer = $action->execute($this->user, 'thread-fr', [], 'Ai-je le droit d\'utiliser une clef USB ?');
 
@@ -159,6 +194,40 @@ class QueryKnowledgeBaseTest extends TestCaseWithDb
 
     public function test_english_questions_trigger_rowden_lookup(): void
     {
+        Http::fake([
+            '*/chat/completions' => Http::sequence()
+                ->push([
+                    'choices' => [[
+                        'message' => [
+                            'content' => json_encode([
+                                'lang' => 'english',
+                                'question_en' => 'How to minimize risks of removable media for remote workers?',
+                                'question_fr' => 'Comment minimiser les risques des supports amovibles pour les télétravailleurs ?',
+                                'keywords_en' => [['removable media']],
+                                'keywords_fr' => [['supports amovibles']],
+                            ]),
+                        ],
+                    ]],
+                ])
+                ->push([
+                    'choices' => [[
+                        'message' => [
+                            'content' => 'To minimize risks of removable media, disable them via MDM, use antivirus, only use corporate-supplied media, and encrypt data. Use corporate storage instead of USB drives. [[Memo R0]]',
+                        ],
+                    ]],
+                ])
+                ->push([
+                    'choices' => [[
+                        'message' => [
+                            'content' => 'YES',
+                        ],
+                    ]],
+                ]),
+            '*/embeddings' => Http::response([
+                'data' => [['embedding' => array_fill(0, 1024, 0.1)]],
+            ]),
+        ]);
+
         $action = new QueryKnowledgeBase();
         $answer = $action->execute($this->user, 'thread-en', [], 'How to minimize risks of removable media for remote workers?');
 

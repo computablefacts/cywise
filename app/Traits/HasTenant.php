@@ -23,21 +23,12 @@ trait HasTenant
         static::addGlobalScope('tenant_scope', function (Builder $builder) {
 
             $user = Auth::user();
-            static $cachedTenantId = -1;
-            static $cachedCustomerId = -1;
-            static $cachedEmail = null;
-
-            if ($cachedTenantId === -1) {
-                $cachedTenantId = $user?->tenant_id;
-                $cachedCustomerId = $user?->customer_id;
-                $cachedEmail = $user?->email;
-            }
-
-            $tenantId = $cachedTenantId;
+            $tenantId = $user?->tenant_id;
+            $cachedEmail = $user?->email;
 
             if ($tenantId) {
 
-                $customerId = $cachedCustomerId;
+                $customerId = $user?->customer_id;
 
                 if ($customerId) {
                     $users = User::select('id')->where('tenant_id', $tenantId)->where('customer_id', $customerId);
