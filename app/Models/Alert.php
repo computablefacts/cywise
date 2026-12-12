@@ -96,7 +96,7 @@ class Alert extends Model
             'am_alerts.*',
             'am_assets.id as asset_id',
             DB::raw($case),
-            DB::raw("ROW_NUMBER() OVER (PARTITION BY am_assets.id, COALESCE(am_alerts.uid, CAST(am_alerts.id AS CHAR))) AS rn"),
+            DB::raw("ROW_NUMBER() OVER (PARTITION BY am_assets.id, COALESCE(am_alerts.uid, CAST(am_alerts.id AS CHAR)) ORDER BY am_alerts.updated_at DESC, am_alerts.id DESC) AS rn"),
         ]);
 
         return Alert::query()

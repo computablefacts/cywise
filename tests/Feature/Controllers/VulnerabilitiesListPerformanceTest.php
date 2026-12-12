@@ -53,9 +53,9 @@ class VulnerabilitiesListPerformanceTest extends TestCaseWithDb
         $durationMs = ($endTime - $startTime) * 1000;
 
         // Print queries for debugging if failed
-        if ($queryCount > 50) {
+        if ($durationMs > 3000 || $queryCount > 50) {
             foreach ($queries as $query) {
-                echo $query['query'] . "\n";
+                fwrite(STDERR, $query['query'] . "\n");
             }
         }
 

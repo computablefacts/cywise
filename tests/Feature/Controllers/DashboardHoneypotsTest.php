@@ -59,8 +59,10 @@ class DashboardHoneypotsTest extends TestCaseWithDb
         DB::disableQueryLog();
 
         // Print queries for debugging
-        foreach ($queries as $query) {
-            echo $query['query'] . "\n";
+        if ($queryCount >= 40) {
+            foreach ($queries as $query) {
+                fwrite(STDERR, $query['query'] . "\n");
+            }
         }
 
         $response->assertStatus(200);

@@ -658,18 +658,20 @@ abstract class AbstractTimelineController extends Controller
             });
         }
         $userTags = [];
+        $assetIds = $alerts->pluck('asset_id')->unique()->filter()->values();
+        $assets = Asset::whereIn('id', $assetIds)->with('tags')->get()->keyBy('id');
 
         return [
             'nb_high' => $nbHigh,
             'nb_medium' => $nbMedium,
             'nb_low' => $nbLow,
             'nb_suspect' => $nbSuspect,
-            'items' => $alerts->map(function (Alert $alert) use (&$userTags) {
+            'items' => $alerts->map(function (Alert $alert) use (&$userTags, $assets) {
 
                 $timestamp = $alert->updated_at->utc()->format('Y-m-d H:i:s');
                 $date = Str::before($timestamp, ' ');
                 $time = Str::beforeLast(Str::after($timestamp, ' '), ':');
-                $asset = $alert->asset();
+                $asset = $assets->get($alert->asset_id) ?? $alert->asset();
                 $port = $alert->port;
 
                 // Severity rank, used by the page to list the most critical first
@@ -682,7 +684,7 @@ abstract class AbstractTimelineController extends Controller
                 };
 
                 // Searchable asset user tags, queried once per asset (many alerts share one asset)
-                $userTags[$asset->id] ??= $asset->tags()->pluck('tag')->implode(' ');
+                $userTags[$asset->id] ??= $asset->tags->pluck('tag')->implode(' ');
 
                 return [
                     'timestamp' => $timestamp,

@@ -83,14 +83,14 @@ class DashboardPerformanceTest extends TestCaseWithDb
         $queryCount = count($queries);
         DB::disableQueryLog();
 
+        $durationMs = ($endTime - $startTime) * 1000;
+
         // Print queries for debugging if failed
-        if ($queryCount >= 80) {
+        if ($durationMs > 3000 || $queryCount >= 80) {
             foreach ($queries as $query) {
-                echo $query['query'] . "\n";
+                fwrite(STDERR, $query['query'] . "\n");
             }
         }
-
-        $durationMs = ($endTime - $startTime) * 1000;
 
         $response->assertStatus(200);
 

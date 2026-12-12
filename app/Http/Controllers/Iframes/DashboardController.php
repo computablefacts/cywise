@@ -117,7 +117,7 @@ class DashboardController extends Controller
             )
                 ->whereIn('honeypot_id', $honeypotIds)
                 ->where('timestamp', '>=', $cutOffTime)
-                ->whereNotIn('am_honeypots_events.ip', $cywiseIpAddresses)
+                ->whereNotIn('ip', $cywiseIpAddresses)
                 ->groupBy('honeypot_id', 'date')
                 ->orderBy('date', 'desc')
                 ->get()
@@ -144,11 +144,10 @@ class DashboardController extends Controller
                 ];
             })
             ->sortBy(fn(array $honeypot) => [-$honeypot['sum'], $honeypot['name']])
-            ->values()
-            ->take(3)
-            ->toArray();
+            ->values();
 
-        $topHoneypotIds = collect($honeypots)->pluck('id')->filter()->values();
+        $topHoneypots = $honeypots->take(3);
+        $topHoneypotIds = $topHoneypots->pluck('id')->filter()->values();
 
         $allEvents = collect();
         if ($topHoneypotIds->isNotEmpty()) {
@@ -165,7 +164,7 @@ class DashboardController extends Controller
                 ->groupBy('honeypot_id');
         }
 
-        $mostRecentHoneypotEvents = collect($honeypots)
+        $mostRecentHoneypotEvents = $topHoneypots
             ->map(function (array $h) use ($allEvents) {
                 $events = ($allEvents->get($h['id']) ?? collect())
                     ->take(5)
@@ -203,7 +202,7 @@ class DashboardController extends Controller
             'investigate' => $investigate,
             'reports' => $reports,
             'leaks' => $leaks,
-            'honeypots' => $honeypots,
+            'honeypots' => $topHoneypots->toArray(),
             'most_recent_honeypot_events' => $mostRecentHoneypotEvents,
         ]);
     }
