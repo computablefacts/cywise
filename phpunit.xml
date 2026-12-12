@@ -33,6 +33,7 @@
         <env name="DROP_DISCOVERY_EVENTS_AFTER_X_MINUTES" value="1"/>
         <env name="DAYS_BETWEEN_SCANS" value="5"/>
         <env name="WEBSITE_UI" value="redesign"/>
+        <env name="JWT_SECRET" value="base64:fHscKjUeW/6t2C9tY/2/WvRzP/6t2C9tY/2/WvRzP+A="/>
     </php>
     <source>
         <include>
