@@ -100,11 +100,33 @@ class DashboardController extends Controller
             ->values()
             ->take(5);
 
-        $honeypots = Honeypot::all()
-            ->map(function (Honeypot $honeypot) {
-                $request = new JsonRpcRequest(['honeypot_id' => $honeypot->id]);
-                $request->setUserResolver(fn() => \Auth::user());
-                $counts = (new HoneypotsProcedure())->counts($request)['counts'];
+        $allHoneypots = Honeypot::all();
+        $honeypotIds = $allHoneypots->pluck('id');
+        $cywiseIpAddresses = config('towerify.adversarymeter.ip_addresses');
+        $cutOffTime = \Carbon\Carbon::now()->startOfDay()->subMonth();
+
+        $allCounts = HoneypotEvent::select(
+            'honeypot_id',
+            DB::raw("DATE_FORMAT(timestamp, '%Y-%m-%d') AS date"),
+            DB::raw("SUM(CASE WHEN human = 1 OR targeted = 1 THEN 1 ELSE 0 END) AS human_or_targeted"),
+            DB::raw("SUM(CASE WHEN human = 0 AND targeted = 0 THEN 1 ELSE 0 END) AS not_human_or_targeted")
+        )
+            ->whereIn('honeypot_id', $honeypotIds)
+            ->where('timestamp', '>=', $cutOffTime)
+            ->whereNotIn('am_honeypots_events.ip', $cywiseIpAddresses)
+            ->groupBy('honeypot_id', 'date')
+            ->orderBy('date', 'desc')
+            ->get()
+            ->groupBy('honeypot_id');
+
+        $honeypots = $allHoneypots
+            ->map(function (Honeypot $honeypot) use ($allCounts) {
+                $counts = ($allCounts->get($honeypot->id) ?? collect())
+                    ->take(10)
+                    ->sortBy('date')
+                    ->values()
+                    ->toArray();
+
                 $max = collect($counts)->max(fn($count) => $count['human_or_targeted'] + $count['not_human_or_targeted']);
                 $sum = collect($counts)->sum(fn($count) => $count['human_or_targeted'] + $count['not_human_or_targeted']);
                 return [
@@ -120,22 +142,44 @@ class DashboardController extends Controller
             ->take(3)
             ->toArray();
 
-        $mostRecentHoneypotEvents = Honeypot::all()
-            ->map(function (Honeypot $honeypot) {
-                $request = new JsonRpcRequest([
-                    'honeypot_id' => $honeypot->id,
-                    'limit' => 5,
-                ]);
-                $request->setUserResolver(fn() => \Auth::user());
-                $events = (new HoneypotsProcedure())->events($request)['events'];
+        $topHoneypotIds = collect($honeypots)->map(function ($h) use ($allHoneypots) {
+            return $allHoneypots->firstWhere('dns', $h['name'])?->id;
+        })->filter()->values();
+
+        $allEvents = HoneypotEvent::select(
+            'am_honeypots_events.*',
+            DB::raw("CASE WHEN am_attackers.name IS NULL THEN '-' ELSE am_attackers.name END AS internal_name"),
+            DB::raw("CASE WHEN am_attackers.id IS NULL THEN '-' ELSE am_attackers.id END AS attacker_id"),
+        )
+            ->whereIn('honeypot_id', $topHoneypotIds)
+            ->whereNotIn('ip', $cywiseIpAddresses)
+            ->leftJoin('am_attackers', 'am_attackers.id', '=', 'am_honeypots_events.attacker_id')
+            ->orderBy('timestamp', 'desc')
+            ->get()
+            ->groupBy('honeypot_id');
+
+        $mostRecentHoneypotEvents = collect($honeypots)
+            ->map(function (array $h) use ($allHoneypots, $allEvents) {
+                $honeypot = $allHoneypots->firstWhere('dns', $h['name']);
+                $events = ($allEvents->get($honeypot->id) ?? collect())
+                    ->take(5)
+                    ->map(function (HoneypotEvent $event) {
+                        return [
+                            'timestamp' => $event->timestamp->utc()->format('Y-m-d H:i:s') . ' UTC',
+                            'event_type' => $event->event,
+                            'event_details' => $event->details,
+                            'attacker_ip' => $event->ip,
+                            'attacker_name' => $event->internal_name,
+                            'attacker_id' => $event->attacker_id,
+                        ];
+                    })
+                    ->toArray();
+
                 return [
-                    'name' => $honeypot->dns,
+                    'name' => $h['name'],
                     'events' => $events,
                 ];
             })
-            ->groupBy('name')
-            ->map(fn($group) => $group->first())
-            ->take(3)
             ->toArray();
 
         return view('theme::pages.dashboard', [
