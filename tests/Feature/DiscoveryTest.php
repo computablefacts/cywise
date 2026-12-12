@@ -4,15 +4,12 @@ namespace Tests\Feature;
 
 use App\Helpers\VulnerabilityScannerApiUtilsFacade as ApiUtils;
 use App\Models\Trial;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Tests\TestCaseWithDb;
 
 class DiscoveryTest extends TestCaseWithDb
 {
-    use RefreshDatabase;
-
     public function test_discovery_calls_api_when_no_cache()
     {
         $hash = Str::random(128);
