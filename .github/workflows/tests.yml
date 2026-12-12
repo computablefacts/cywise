@@ -13,7 +13,7 @@ jobs:
     name: PHP ${{ matrix.php }} Laravel ${{ matrix.laravel }}
     services:
       mariadb:
-        image: mariadb:10.6
+        image: mariadb:11.8.8
         env:
           MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
           MYSQL_DATABASE: 'tw_testdb'
