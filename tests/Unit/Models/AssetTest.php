@@ -35,11 +35,7 @@ test('ipAddresses returns scan IP if available for DNS asset', function () {
         'ip' => $scanIp,
     ]);
 
-    $method = new ReflectionMethod(Asset::class, 'ipAddresses');
-    $method->setAccessible(true);
-    $result = $method->invoke($asset);
-
-    expect($result)->toBe([$scanIp]);
+    expect($asset->ip_addresses)->toBe([$scanIp]);
 });
 
 test('ipAddresses scan lookup is not cached', function () {
@@ -62,17 +58,25 @@ test('ipAddresses scan lookup is not cached', function () {
         'ip' => $scanIp,
     ]);
 
-    $method = new ReflectionMethod(Asset::class, 'ipAddresses');
-    $method->setAccessible(true);
-
     // First call
-    $result1 = $method->invoke($asset);
+    $result1 = $asset->ip_addresses;
     expect($result1)->toBe([$scanIp]);
 
     // Second call
-    $result2 = $method->invoke($asset);
+    $result2 = $asset->ip_addresses;
     expect($result2)->toBe([$scanIp]);
 
     // remember should not be called for scan IP
     Cache::shouldNotHaveReceived('remember');
+});
+
+test('ip_addresses returns empty array for DNS asset without scan', function () {
+    $domain = 'no-scan.example.com';
+
+    $asset = Asset::factory()->create([
+        'asset' => $domain,
+        'type' => AssetTypesEnum::DNS,
+    ]);
+
+    expect($asset->ip_addresses)->toBe([]);
 });
