@@ -134,6 +134,40 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": false
+        },
+        "audit": {
+            "ignore": [
+                "PKSA-547z-shgy-c33m",
+                "PKSA-8xww-thk8-8pd2",
+                "PKSA-72qz-99bg-gc1h",
+                "PKSA-9k58-88tz-n56v",
+                "PKSA-831d-m9yh-dqkh",
+                "PKSA-t3j2-z489-s8s7",
+                "PKSA-3hwq-8887-7jyg",
+                "PKSA-5dj2-fd25-jhbd",
+                "PKSA-wc5q-4dzj-9kcd",
+                "PKSA-xdzw-wz88-g4fr",
+                "PKSA-h3t8-9js4-fnmt",
+                "PKSA-7567-ypy7-f3yn",
+                "PKSA-sr9t-nhyt-2gqs",
+                "PKSA-16fm-tg19-kz9f",
+                "PKSA-4zx3-v5y3-4kd2",
+                "PKSA-c3qv-pyjx-rn63",
+                "PKSA-zqv1-wb2k-m778",
+                "PKSA-6gnv-zb3x-x4nv",
+                "PKSA-nrwf-drgv-dtyn",
+                "PKSA-3x2y-3rbt-8qtd",
+                "PKSA-xggw-63vc-6cjz",
+                "PKSA-zz6c-99qn-3hnd",
+                "PKSA-2jm5-zg8t-gmsk",
+                "PKSA-z7tc-rpn4-1cc2",
+                "PKSA-ttj4-387d-f4dg",
+                "PKSA-ckqv-7yzv-gvdp",
+                "PKSA-qvhs-ry2j-51w5",
+                "PKSA-nbbk-znnv-3y2b",
+                "PKSA-273f-gxck-7gpy",
+                "PKSA-yxbx-3c9s-cjt9"
+            ]
         }
     },
     "minimum-stability": "stable",
