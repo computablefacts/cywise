@@ -46,7 +46,7 @@ class DocsCommand extends \Sajya\Server\Commands\DocsCommand
             'procedures' => $docs->getAnnotations(),
         ]);
 
-        Storage::disk()->put($this->option('path') . $this->option('name'), $html->render());
+        Storage::disk('public')->put($this->option('path') . $this->option('name'), $html->render());
         $this->info('Documentation was generated successfully.');
 
         return Command::SUCCESS;
