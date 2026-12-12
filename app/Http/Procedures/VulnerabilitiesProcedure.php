@@ -170,7 +170,9 @@ if (empty(\$alert->cve_id)) {
                 ->whereIn('am_ports_tags.tag', $portTags);
         }
 
-        $alerts = $query->distinct()->get()
+        $alerts = $query->distinct()
+            ->with(['port', 'port.tags'])
+            ->get()
             ->filter(fn(Alert $alert) => $alert->is_hidden === 0);
 
         // Map alerts to include asset string for timeline (AbstractTimelineController expect this)
