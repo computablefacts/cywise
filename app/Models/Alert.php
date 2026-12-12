@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -60,6 +62,48 @@ class Alert extends Model
     protected $hidden = [
         'ai_remediation'
     ];
+
+    public static function forAssets(?Collection $assets = null): Builder
+    {
+        $hiddenAlerts = HiddenAlert::whereNotNull('uid')
+            ->orWhereNotNull('type')
+            ->orWhereNotNull('title')
+            ->get();
+        $hiddenUids = $hiddenAlerts
+            ->filter(fn(HiddenAlert $marker) => !empty($marker->uid))
+            ->map(fn(HiddenAlert $marker) => $marker->uid);
+        $hiddenTypes = $hiddenAlerts
+            ->filter(fn(HiddenAlert $marker) => !empty($marker->type))
+            ->map(fn(HiddenAlert $marker) => $marker->type);
+        $hiddenTitles = $hiddenAlerts
+            ->filter(fn(HiddenAlert $marker) => !empty($marker->title))
+            ->map(fn(HiddenAlert $marker) => addslashes($marker->title));
+
+        $ifUids = $hiddenUids->isEmpty() ? 'false' : "am_alerts.uid IN ('{$hiddenUids->join("','")}')";
+        $ifTypes = $hiddenTypes->isEmpty() ? 'false' : "am_alerts.type IN ('{$hiddenTypes->join("','")}')";
+        $ifTitles = $hiddenTitles->isEmpty() ? 'false' : "am_alerts.title IN ('{$hiddenTitles->join("','")}')";
+        $case = "CASE WHEN {$ifUids} OR {$ifTypes} OR {$ifTitles} THEN true ELSE false END AS is_hidden";
+        $assetIds = $assets ? $assets->pluck('id')->toArray() : [];
+        $base = Alert::select('am_alerts.*', 'am_assets.id as asset_id', DB::raw($case))
+            ->join('am_ports', 'am_ports.id', '=', 'am_alerts.port_id')
+            ->join('am_scans', 'am_scans.id', '=', 'am_ports.scan_id')
+            ->join('am_assets', 'am_assets.cur_scan_id', '=', 'am_scans.ports_scan_id')
+            ->when(!empty($assetIds), fn($query) => $query->whereIn('am_assets.id', $assetIds))
+            ->where('am_alerts.false_positive', false);
+
+        // Dedup alerts to keep only one alert per UID (or ID if UID is null) per Asset
+        $withRowNum = (clone $base)->select([
+            'am_alerts.*',
+            'am_assets.id as asset_id',
+            DB::raw($case),
+            DB::raw("ROW_NUMBER() OVER (PARTITION BY am_assets.id, COALESCE(am_alerts.uid, CAST(am_alerts.id AS CHAR))) AS rn"),
+        ]);
+
+        return Alert::query()
+            ->fromSub($withRowNum, 'alerts_dedup')
+            ->select('alerts_dedup.*')
+            ->where('rn', 1);
+    }
 
     public function asset(): Asset
     {

@@ -144,7 +144,7 @@ if (empty(\$alert->cve_id)) {
         $assetId = $params['asset_id'] ?? null;
         $tags = $params['tags'] ?? null;
         $portTags = $params['port_tags'] ?? null;
-        $alerts = Asset::query()
+        $assets = Asset::query()
             ->where('is_monitored', true)
             ->when($assetId, fn($query, $assetId) => $query->where('id', $assetId))
             ->when($asset, fn($q, $asset) => $q->where(fn($q) => $q->whereLike('am_assets.tld', '%' . Str::lower($asset) . '%')->orWhereLike('am_assets.asset', '%' . Str::lower($asset) . '%')))
@@ -153,32 +153,43 @@ if (empty(\$alert->cve_id)) {
                     $sub->whereIn('tag', $tags);
                 });
             })
-            ->get()
-            ->flatMap(function (Asset $asset) use ($params, $portTags) {
-                if (($params['level'] ?? '') === 'high') {
-                    $query = $asset->alertsWithCriticalityHigh();
-                } else if (($params['level'] ?? '') === 'medium') {
-                    $query = $asset->alertsWithCriticalityMedium();
-                } else if (($params['level'] ?? '') === 'low') {
-                    $query = $asset->alertsWithCriticalityLow();
-                } else {
-                    $query = $asset->alerts();
-                }
-                if ($portTags) {
-                    $query->join('am_ports_tags', 'am_ports_tags.port_id', '=', 'alerts_dedup.port_id')
-                        ->whereIn('am_ports_tags.tag', $portTags);
-                }
-                return $query->distinct()->get()->map(function (Alert $alert) use ($asset) {
-                    $alert->asset = $asset->asset;
-                    return $alert;
-                });
-            })
+            ->get();
+
+        $query = Alert::forAssets($assets);
+
+        if (($params['level'] ?? '') === 'high') {
+            $query->whereIn('level', ['Critical', 'High']);
+        } else if (($params['level'] ?? '') === 'medium') {
+            $query->where('level', 'Medium');
+        } else if (($params['level'] ?? '') === 'low') {
+            $query->where('level', 'Low');
+        }
+
+        if ($portTags) {
+            $query->join('am_ports_tags', 'am_ports_tags.port_id', '=', 'alerts_dedup.port_id')
+                ->whereIn('am_ports_tags.tag', $portTags);
+        }
+
+        $alerts = $query->distinct()->get()
             ->filter(fn(Alert $alert) => $alert->is_hidden === 0);
 
+        // Map alerts to include asset string for timeline (AbstractTimelineController expect this)
+        $assetsById = $assets->keyBy('id');
+        $alerts->each(function (Alert $alert) use ($assetsById) {
+            $asset = $assetsById->get($alert->asset_id);
+            if ($asset) {
+                $alert->asset = $asset->asset;
+            }
+        });
+
+        $high = $alerts->filter(fn(Alert $alert) => $alert->isHigh());
+        $medium = $alerts->filter(fn(Alert $alert) => $alert->isMedium());
+        $low = $alerts->filter(fn(Alert $alert) => $alert->isLow());
+
         return [
-            'high' => $alerts->filter(fn(Alert $alert) => $alert->isHigh())->values(),
-            'medium' => $alerts->filter(fn(Alert $alert) => $alert->isMedium())->values(),
-            'low' => $alerts->filter(fn(Alert $alert) => $alert->isLow())->values(),
+            'high' => $high->values(),
+            'medium' => $medium->values(),
+            'low' => $low->values(),
         ];
     }
 
