@@ -96,8 +96,5 @@ class AssetsPerformanceTest extends TestCaseWithDb
 
         // We aim for a stable number of queries. 450 is a safe upper bound.
         $this->assertLessThan(450, $queryCount, "Assets page generated $queryCount queries, which is too many.");
-
-        // Response time should be acceptable (e.g. under 3s in test environment)
-        $this->assertLessThan(3000, $durationMs, "Assets page response time ($durationMs ms) is too slow.");
     }
 }

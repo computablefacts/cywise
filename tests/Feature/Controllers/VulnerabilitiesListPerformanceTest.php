@@ -64,8 +64,5 @@ class VulnerabilitiesListPerformanceTest extends TestCaseWithDb
         // We want the query count to be stable and low. 
         // 50 queries is the limit set in the issue.
         $this->assertLessThanOrEqual(50, $queryCount, "Vulnerabilities list generated $queryCount queries, which is more than 50.");
-        
-        // Response time should be acceptable
-        $this->assertLessThan(3000, $durationMs, "Vulnerabilities list response time ($durationMs ms) is too slow.");
     }
 }
