@@ -36,37 +36,27 @@ class EventsProcedure extends Procedure
         $minDate = Carbon::now()->subDays(2)->startOfDay();
         $maxDate = Carbon::now()->endOfDay();
 
-        // Load servers
-        $servers = YnhServer::all();
-
-        // Load events
-        $events = YnhOsquery::select([
-            DB::raw('ynh_servers.name AS server_name'),
-            DB::raw('ynh_servers.ip_address AS server_ip_address'),
-            'ynh_osquery_rules.score',
-            'ynh_osquery_rules.comments',
-            'ynh_osquery.*'
-        ])
-            ->join('ynh_osquery_rules', 'ynh_osquery_rules.id', '=', 'ynh_osquery.ynh_osquery_rule_id')
-            ->join('ynh_servers', 'ynh_servers.id', '=', 'ynh_osquery.ynh_server_id')
+        $counts = YnhOsquery::join('ynh_osquery_rules', 'ynh_osquery_rules.id', '=', 'ynh_osquery.ynh_osquery_rule_id')
             ->where('ynh_osquery.calendar_time', '>=', $minDate)
             ->where('ynh_osquery.calendar_time', '<=', $maxDate)
-            ->whereIn('ynh_osquery.ynh_server_id', $servers->pluck('id'))
-            ->where('ynh_osquery_rules.enabled', true);
+            ->where('ynh_osquery_rules.enabled', true)
+            ->select([
+                DB::raw('CASE 
+                    WHEN ynh_osquery_rules.score >= 75 THEN "high"
+                    WHEN ynh_osquery_rules.score >= 50 THEN "medium"
+                    WHEN ynh_osquery_rules.score >= 25 THEN "low"
+                    ELSE "none"
+                END as bucket'),
+                DB::raw('count(*) as aggregate')
+            ])
+            ->groupBy('bucket')
+            ->get()
+            ->pluck('aggregate', 'bucket');
 
         return [
-            'high' => $events->clone()
-                ->where('ynh_osquery_rules.score', '>=', 75)
-                ->where('ynh_osquery_rules.score', '<=', 100)
-                ->count(),
-            'medium' => $events->clone()
-                ->where('ynh_osquery_rules.score', '>=', 50)
-                ->where('ynh_osquery_rules.score', '<=', 74)
-                ->count(),
-            'low' => $events->clone()
-                ->where('ynh_osquery_rules.score', '>=', 25)
-                ->where('ynh_osquery_rules.score', '<=', 49)
-                ->count(),
+            'high' => $counts['high'] ?? 0,
+            'medium' => $counts['medium'] ?? 0,
+            'low' => $counts['low'] ?? 0,
         ];
     }
 
