@@ -184,10 +184,10 @@ if [[ "$role" = "app" ]]; then
     echo "creating docs directory"
     mkdir -p /var/www/html/storage/app/public/docs
     chown -R www-data:www-data /var/www/html/storage/app/public/docs
-    echo "artisan cywise:docs 'v2.public.rpc.endpoint' --path='/docs/' --name 'docs.public.html'"
-    (cd /var/www/html && php artisan cywise:docs 'v2.public.rpc.endpoint' --path='/docs/' --name 'docs.public.html')
-    echo "artisan cywise:docs 'v2.private.rpc.endpoint' --path='/docs/' --name 'docs.private.html'"
-    (cd /var/www/html && php artisan cywise:docs 'v2.private.rpc.endpoint' --path='/docs/' --name 'docs.private.html')
+    echo "artisan cywise:docs 'v2.public.rpc.endpoint' --path='docs/' --name 'docs.public.html'"
+    (cd /var/www/html && php artisan cywise:docs 'v2.public.rpc.endpoint' --path='docs/' --name 'docs.public.html')
+    echo "artisan cywise:docs 'v2.private.rpc.endpoint' --path='docs/' --name 'docs.private.html'"
+    (cd /var/www/html && php artisan cywise:docs 'v2.private.rpc.endpoint' --path='docs/' --name 'docs.private.html')
     echo "artisan optimize:clear ..."
     (cd /var/www/html && php artisan optimize:clear)
     echo "artisan optimize ..."
