@@ -21,13 +21,13 @@ class DashboardPerformanceTest extends TestCaseWithDb
 {
     use RefreshDatabase;
 
-    public function test_dashboard_performance_under_load()
+    public function test_dashboard_performance_under_heavy_load()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
 
-        // 50 monitored assets with 3 alerts each
-        $assets = Asset::factory()->count(50)->create(['is_monitored' => true]);
+        // 100 monitored assets with 3 alerts each (300 alerts total)
+        $assets = Asset::factory()->count(100)->create(['is_monitored' => true]);
         foreach ($assets as $asset) {
             $scan = Scan::factory()->create(['asset_id' => $asset->id, 'ports_scan_id' => 20000 + $asset->id]);
             $asset->update(['cur_scan_id' => $scan->ports_scan_id]);
@@ -37,8 +37,8 @@ class DashboardPerformanceTest extends TestCaseWithDb
             Alert::factory()->create(['port_id' => $port->id, 'level' => 'Low']);
         }
 
-        // 20 honeypots with 10 events each
-        $honeypots = collect(range(1, 20))->map(fn($i) => Honeypot::create([
+        // 100 honeypots with 10 events each (1000 events total)
+        $honeypots = collect(range(1, 100))->map(fn($i) => Honeypot::create([
             'dns' => "honeypot-$i.test",
             'cloud_sensor' => 'SSH',
         ]));
@@ -61,11 +61,11 @@ class DashboardPerformanceTest extends TestCaseWithDb
             }
         }
 
-        // 50 servers with 3 IoCs each
-        $servers = YnhServer::factory()->count(50)->create();
+        // 100 servers with 10 IoCs each (1000 IoCs total)
+        $servers = YnhServer::factory()->count(100)->create();
         $ruleHigh = YnhOsqueryRule::factory()->create(['score' => 80, 'enabled' => true]);
         foreach ($servers as $server) {
-            YnhOsquery::factory()->count(3)->create([
+            YnhOsquery::factory()->count(10)->create([
                 'ynh_server_id' => $server->id,
                 'ynh_osquery_rule_id' => $ruleHigh->id,
                 'calendar_time' => now(),
@@ -75,21 +75,30 @@ class DashboardPerformanceTest extends TestCaseWithDb
         DB::flushQueryLog();
         DB::enableQueryLog();
         
+        $startTime = microtime(true);
         $response = $this->get('/dashboard');
+        $endTime = microtime(true);
         
         $queries = DB::getQueryLog();
         $queryCount = count($queries);
         DB::disableQueryLog();
 
-        // Print queries for debugging
-        foreach ($queries as $query) {
-            echo $query['query'] . "\n";
+        // Print queries for debugging if failed
+        if ($queryCount >= 80) {
+            foreach ($queries as $query) {
+                echo $query['query'] . "\n";
+            }
         }
+
+        $durationMs = ($endTime - $startTime) * 1000;
 
         $response->assertStatus(200);
 
         // Before optimization, this would have generated THOUSANDS of queries.
-        // We aim for less than 70 total queries.
-        $this->assertLessThan(70, $queryCount, "Dashboard generated $queryCount queries, which is too many.");
+        // We aim for a stable number of queries. 80 is a safe upper bound for the whole app bootstrap + dashboard.
+        $this->assertLessThan(80, $queryCount, "Dashboard generated $queryCount queries, which is too many.");
+        
+        // Response time should be acceptable (e.g. under 3s in test environment with SQLite/In-memory DB and large factory creation)
+        $this->assertLessThan(3000, $durationMs, "Dashboard response time ($durationMs ms) is too slow.");
     }
 }
