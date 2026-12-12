@@ -75,6 +75,12 @@ Implement email and password authentication to allow existing users to log in se
 **When** the user attempts to log in
 **Then** the system displays an error message
 **And** the user remains on the login page
+
+## Test
+
+`AuthServiceTest::test_successful_login`
+`AuthServiceTest::test_failed_login`
+`AuthServiceTest::test_unregistered_user_login`
 ```
 
 ## Decompose: Break Items into Sub-items
