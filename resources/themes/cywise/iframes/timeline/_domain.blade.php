@@ -8,7 +8,7 @@
   1st click: expands the subdomains and shows the domain in the side panel (auto-monitoring).
   Subdomain click: its own details in the side panel (iframes/timeline/_asset).
 
-  The root asset, when it exists, is rendered hidden: only its panel (teleported) is used.
+  The root asset, when it exists, is rendered hidden: only its panel (loaded on click) is used.
   Without it, the panel offers to add it: discovered subdomains inherit the auto-monitoring
   flag of their closest parent asset (AssetsDiscoveryListener).
 --}}

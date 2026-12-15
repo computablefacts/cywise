@@ -16,11 +16,14 @@ use App\Enums\WebsiteUiEnum;
 use App\Events\RebuildLatestEventsCache;
 use App\Events\RebuildPackagesList;
 use App\Helpers\SshKeyPair;
+use App\Http\Controllers\Iframes\AssetsController;
 use App\Http\Controllers\Iframes\ChangelogController2;
 use App\Http\Controllers\Iframes\WebsiteController;
 use App\Http\Controllers\MultiLevelHealthCheckController;
 use App\Http\Controllers\OssecAgentPolicyRulesController;
 use App\Http\Controllers\OssecAgentRuleController;
+use App\Http\Middleware\CheckPermissionsHttpRequest;
+use App\Http\Middleware\LogHttpRequests;
 use App\Jobs\DownloadDebianSecurityBugTracker;
 use App\Jobs\TriggerAssetsDiscovery;
 use App\Models\YnhServer;
@@ -516,3 +519,9 @@ if (WebsiteUiEnum::current() === WebsiteUiEnum::LEGACY) {
 }
 
 Route::get('/changelog2', [ChangelogController2::class, '__invoke'])->name('iframes.changelog2');
+
+// Side panel of one asset (pages/assets), loaded on click: the list does not render the panels
+Route::get('/assets/{asset}/panel', [AssetsController::class, 'assetPanel'])
+    ->whereNumber('asset')
+    ->middleware([LogHttpRequests::class, 'auth', CheckPermissionsHttpRequest::class])
+    ->name('assets.panel');

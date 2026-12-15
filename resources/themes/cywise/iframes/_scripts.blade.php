@@ -288,6 +288,27 @@
     Alpine.nextTick(() => (el.offsetParent ? el : group ?? el).scrollIntoView({block: 'center'}));
   };
 
+  // Asset details (iframes/timeline/_asset, part "panel") are loaded on first selection, then kept in #asset-panel.
+  // e.g. selected = 'asset-42' => GET /assets/42/panel. Other keys (server-*, domain-*) are rendered with the list.
+  const loadAssetPanel = (key) => {
+    const id = key?.match(/^asset-(\d+)$/)?.[1];
+    const isLoaded = () => document.querySelector(`#asset-panel [data-panel="${key}"]`) !== null;
+    if (!id || isLoaded()) {
+      return;
+    }
+    fetch(`{{ url('/assets') }}/${id}/panel`, {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+      .then(response => response.ok ? response.text() : Promise.reject(response.statusText))
+      .then(html => {
+        if (!isLoaded()) {
+          document.getElementById('asset-panel').insertAdjacentHTML('beforeend', html);
+        }
+      })
+      .catch(error => {
+        window.toaster.toastError(error);
+        console.error(error);
+      });
+  };
+
   /* ASSETS TAGGING */
 
   const addTagToAsset = (assetId) => {

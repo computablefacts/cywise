@@ -215,6 +215,22 @@ abstract class AbstractTimelineController extends Controller
         ]);
     }
 
+    // Side panel of one asset (pages/assets), loaded on click: the list does not render the panels.
+    // Same data as the list (IPs, agent, Cloudflare, alerts), restricted to the user's tenant.
+    public function assetPanel(int $asset): View
+    {
+        $item = $this->assets(null, $asset)['items']->first();
+        abort_if($item === null, 404);
+
+        return view('theme::iframes.timeline._asset', [
+            'date' => $item['date'],
+            'time' => $item['time'],
+            'asset' => $item['_asset'],
+            'alerts' => $item['_alerts'],
+            'part' => 'panel',
+        ]);
+    }
+
     private function separator(Carbon $date): string
     {
         $timestamp = $date->utc()->format('Y-m-d H:i:s');

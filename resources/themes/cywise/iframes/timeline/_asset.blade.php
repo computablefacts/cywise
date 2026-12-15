@@ -14,10 +14,13 @@
     │ [actions]                    │
     └──────────────────────────────┘
 
-  Details are teleported into the panel: element ids (start-monitoring-*, tags-*, …) stay unique JS hooks
-  (iframes/_scripts). Requires a parent x-data exposing `selected`.
+  $part: 'row' (the list) or 'panel' (the details, loaded on click by loadAssetPanel into #asset-panel).
+  Element ids (start-monitoring-*, tags-*, …) stay unique JS hooks (iframes/_scripts).
+  Requires a parent x-data exposing `selected`.
 --}}
 @php
+  $part ??= 'row';
+
   $worst = match (true) {
     $alerts->contains(fn($a) => $a->isHigh()) => 'high',
     $alerts->contains(fn($a) => $a->isMedium()) => 'medium',
@@ -57,6 +60,7 @@
   $maxTags = 5;
 @endphp
 
+@if($part === 'row')
 <li id="aid-{{ $asset->id }}"
     x-init="if (location.hash === '#aid-{{ $asset->id }}') { selected = '{{ $key }}'; openGroupOf($el) }"
     data-search="{{ $tags->pluck('tag')->implode(' ') }}" class="ui:border-0 ui:border-t ui:border-solid ui:border-line">
@@ -101,10 +105,10 @@
 
     <x-phosphor-caret-right class="ui:size-4 ui:shrink-0 ui:text-slate-400"/>
   </div>
-
+</li>
+@else
   {{-- Details: header, warnings, tags, options, actions (rendered in the side panel) --}}
-  <template x-teleport="#asset-panel">
-    <div x-show="{{ $isSelected }}" x-cloak class="ui:flex ui:flex-col ui:gap-4 ui:p-5">
+    <div x-show="{{ $isSelected }}" x-cloak data-panel="{{ $key }}" class="ui:flex ui:flex-col ui:gap-4 ui:p-5">
 
       <div class="ui:flex ui:items-start ui:gap-3">
         <div class="ui:flex ui:min-w-0 ui:flex-1 ui:flex-col ui:gap-0.5">
@@ -174,5 +178,4 @@
                           onclick="openShareModal('asset','{{ $asset->id }}')"/>
       </div>
     </div>
-  </template>
-</li>
+@endif

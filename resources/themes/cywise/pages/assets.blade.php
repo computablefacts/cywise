@@ -93,7 +93,7 @@ render(function (Request $request) {
 
     {{--
       List + detail panel. Rows stay one line; the selected asset's details
-      (teleported by iframes/timeline/_asset) show in the panel.
+      (iframes/timeline/_asset, loaded on click by loadAssetPanel) show in the panel.
 
         ┌──────────────────────┬──────────────┐
         │ list                 │ #asset-panel │  lg+: sticky column
@@ -102,6 +102,7 @@ render(function (Request $request) {
     --}}
     <div x-data="{ selected: null, tab: '{{ $tab }}', highlight: false }" 
          x-init="$watch('selected', value => { 
+           loadAssetPanel(value);
            if (value) { 
              highlight = true; 
              setTimeout(() => highlight = false, 50);
