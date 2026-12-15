@@ -15,6 +15,7 @@ use App\Models\YnhOsqueryRule;
 use App\Models\YnhServer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Laravel\Telescope\Telescope;
 use Tests\TestCaseWithDb;
 
 class AssetsPerformanceTest extends TestCaseWithDb
@@ -96,5 +97,62 @@ class AssetsPerformanceTest extends TestCaseWithDb
 
         // We aim for a stable number of queries. 450 is a safe upper bound.
         $this->assertLessThan(450, $queryCount, "Assets page generated $queryCount queries, which is too many.");
+    }
+
+    public function test_assets_render_under_heavy_load()
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        // 2 000 assets: bigcorp-test.com and 1 500 subdomains, 40 domains with 11 subdomains, 19 IPs.
+        // Inserted in bulk: no observer (discovery, scans) runs.
+        $now = now();
+        $names = ['bigcorp-test.com' => 'bigcorp-test.com'];
+        foreach (range(1, 1500) as $i) {
+            $names["host{$i}.bigcorp-test.com"] = 'bigcorp-test.com';
+        }
+        foreach (range(1, 40) as $d) {
+            $names["domain{$d}-test.com"] = "domain{$d}-test.com";
+            foreach (range(1, 11) as $i) {
+                $names["sub{$i}.domain{$d}-test.com"] = "domain{$d}-test.com";
+            }
+        }
+        foreach (range(1, 19) as $i) {
+            $names["198.51.100.{$i}"] = null;
+        }
+        $rows = collect($names)->map(fn(?string $tld, string $name) => [
+            'asset' => $name,
+            'type' => $tld ? 'DNS' : 'IP',
+            'tld' => $tld,
+            'is_monitored' => false,
+            'created_by' => $user->id,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        foreach ($rows->chunk(500) as $chunk) {
+            DB::table('am_assets')->insert($chunk->values()->all());
+        }
+        $this->assertEquals(2000, Asset::count());
+
+        // 80 monitored assets with 2 alerts each (160 alerts)
+        foreach (Asset::orderBy('id')->get()->nth(25)->take(80) as $asset) {
+            $scan = Scan::factory()->create(['asset_id' => $asset->id, 'ports_scan_id' => 50000 + $asset->id]);
+            DB::table('am_assets')->where('id', $asset->id)->update(['is_monitored' => true, 'cur_scan_id' => $scan->ports_scan_id]);
+            $port = Port::factory()->create(['scan_id' => $scan->id]);
+            Alert::factory()->create(['port_id' => $port->id, 'level' => 'High']);
+            Alert::factory()->create(['port_id' => $port->id, 'level' => 'Medium']);
+        }
+
+        // Measure the page, not Telescope: its watchers record each of the 2 000 rows (views, models)
+        Telescope::stopRecording();
+
+        $startTime = microtime(true);
+        $response = $this->get('/assets');
+        $durationMs = (microtime(true) - $startTime) * 1000;
+
+        // The list renders the rows only: the panels are loaded on click (/assets/{asset}/panel)
+        $response->assertStatus(200);
+        $response->assertDontSee('share-asset-', false);
+        $this->assertLessThan(3000, $durationMs, "Assets page took {$durationMs} ms for 2 000 assets.");
     }
 }
