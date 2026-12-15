@@ -379,7 +379,7 @@
     });
   }
 
-  // Keep in sync with x-ui.tag tone="auto": same palette, same crc32 pick (e.g. "nginx" is always violet)
+  // Keep in sync with tag_hue() (app/Helpers): same palette, same crc32 pick (e.g. "nginx" is always violet)
   const TAG_HUES = [
     'ui:bg-blue-50 ui:text-blue-700',
     'ui:bg-violet-50 ui:text-violet-700',

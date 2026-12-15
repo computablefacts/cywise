@@ -11,19 +11,8 @@
 ])
 
 @php
-  // Literal class names: Tailwind only generates classes it finds in the sources
-  $hues = [
-    'ui:bg-blue-50 ui:text-blue-700',
-    'ui:bg-violet-50 ui:text-violet-700',
-    'ui:bg-emerald-50 ui:text-emerald-700',
-    'ui:bg-amber-50 ui:text-amber-800',
-    'ui:bg-rose-50 ui:text-rose-700',
-    'ui:bg-cyan-50 ui:text-cyan-800',
-    'ui:bg-indigo-50 ui:text-indigo-700',
-    'ui:bg-lime-50 ui:text-lime-800',
-  ];
   $color = $tone === 'auto'
-    ? $hues[crc32(trim(strip_tags($slot))) % count($hues)]
+    ? tag_hue(strip_tags($slot))
     : 'ui:bg-slate-100 ui:text-slate-700';
 @endphp
 

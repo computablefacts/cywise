@@ -372,3 +372,21 @@ if (!function_exists('tenant_custom_text')) {
             ->first()?->value ?? __($defaultText);
     }
 }
+if (!function_exists('tag_hue')) {
+    // Stable color of a tag chip, picked from its text: "nginx" is always the same hue.
+    // Keep in sync with TAG_HUES (iframes/_scripts): Tailwind (ui.css) scans Blade files only and finds these classes there.
+    function tag_hue(string $text): string
+    {
+        $hues = [
+            'ui:bg-blue-50 ui:text-blue-700',
+            'ui:bg-violet-50 ui:text-violet-700',
+            'ui:bg-emerald-50 ui:text-emerald-700',
+            'ui:bg-amber-50 ui:text-amber-800',
+            'ui:bg-rose-50 ui:text-rose-700',
+            'ui:bg-cyan-50 ui:text-cyan-800',
+            'ui:bg-indigo-50 ui:text-indigo-700',
+            'ui:bg-lime-50 ui:text-lime-800',
+        ];
+        return $hues[crc32(trim($text)) % count($hues)];
+    }
+}

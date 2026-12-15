@@ -59,7 +59,9 @@ render(function (Request $request) {
           'size' => $group->count(),
           'root' => $roots->first(),
           'children' => $children
-            ->sort(fn($a, $b) => $rank($a) <=> $rank($b) ?: strnatcasecmp($a['_asset']->asset, $b['_asset']->asset))
+            ->map(fn($row) => [$rank($row), $row]) // Ranked once per row, not once per comparison
+            ->sort(fn($a, $b) => $a[0] <=> $b[0] ?: strnatcasecmp($a[1]['_asset']->asset, $b[1]['_asset']->asset))
+            ->map(fn($ranked) => $ranked[1])
             ->values(),
           'row' => $group->first(),
           'rank' => [-$alerts->filter->isHigh()->count(), -$alerts->filter->isMedium()->count(), -$alerts->filter->isLow()->count()],

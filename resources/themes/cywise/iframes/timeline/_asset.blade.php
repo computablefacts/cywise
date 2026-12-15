@@ -65,22 +65,22 @@
     x-init="if (location.hash === '#aid-{{ $asset->id }}') { selected = '{{ $key }}'; openGroupOf($el) }"
     data-search="{{ $tags->pluck('tag')->implode(' ') }}" class="ui:border-0 ui:border-t ui:border-solid ui:border-line">
 
-  {{-- Summary line (the vulnerability link must not select the row) --}}
+  {{-- Summary line (the vulnerability link must not select the row). No Blade component: the list renders thousands of rows --}}
   <div role="button" tabindex="0" @click="selected = '{{ $key }}'"
        @keydown.enter.prevent="selected = '{{ $key }}'" :aria-pressed="{{ $isSelected }}"
        :class="{{ $isSelected }} ? 'ui:bg-brand-50 ui:shadow-[inset_3px_0_0_var(--ui-color-brand-500)]' : 'ui:hover:bg-slate-50'"
        class="ui:flex ui:items-center ui:gap-3 ui:px-5 ui:py-2 ui:cursor-pointer ui:outline-none!">
-    <x-phosphor-globe class="ui:size-4 ui:shrink-0 ui:text-slate-400"/>
+    {{ svg('phosphor-globe', 'ui:size-4 ui:shrink-0 ui:text-slate-400') }}
 
     <span class="ui:flex ui:min-w-0 ui:flex-1 ui:flex-col ui:md:flex-row ui:md:items-baseline ui:md:gap-3">
       <span class="ui:truncate ui:text-sm ui:font-semibold ui:text-ink ui:md:max-w-[60%] ui:md:shrink-0">{{ $asset->asset }}</span>
       <span class="ui:truncate ui:text-xs ui:text-slate-500">{{ $meta }}</span>
     </span>
 
-    {{-- Tags preview, e.g. [prod] [web] +2 (rebuilt by renderRowTags on tag change) --}}
+    {{-- Tags preview, e.g. [prod] [web] +2 (rebuilt by renderRowTags on tag change). Same chip as x-ui.tag tone="auto" --}}
     <span id="row-tags-{{ $asset->id }}" class="ui:hidden ui:shrink-0 ui:items-center ui:gap-1 ui:md:flex">
       @foreach($tags->take($maxRowTags) as $t)
-        <x-ui.tag tone="auto">{{ $t->tag }}</x-ui.tag>
+        <span class="ui:inline-flex ui:items-center ui:gap-1 ui:rounded-md ui:px-2 ui:py-0.5 ui:text-xs ui:font-medium {{ tag_hue($t->tag) }}"><span>{{ $t->tag }}</span></span>
       @endforeach
       @if($tags->count() > $maxRowTags)
         <span class="ui:text-xs ui:font-medium ui:text-slate-500">+{{ $tags->count() - $maxRowTags }}</span>
@@ -89,7 +89,7 @@
 
     @if(!empty($warnings))
       <span title="{{ strip_tags(implode(' ', $warnings)) }}" class="ui:flex ui:shrink-0 ui:text-amber-600">
-        <x-phosphor-warning class="ui:size-4"/>
+        {{ svg('phosphor-warning', 'ui:size-4') }}
       </span>
     @endif
 
@@ -103,7 +103,7 @@
       <span class="ui:w-32 ui:shrink-0"></span>
     @endif
 
-    <x-phosphor-caret-right class="ui:size-4 ui:shrink-0 ui:text-slate-400"/>
+    {{ svg('phosphor-caret-right', 'ui:size-4 ui:shrink-0 ui:text-slate-400') }}
   </div>
 </li>
 @else
