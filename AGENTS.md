@@ -45,6 +45,7 @@ If several rules match, show the matching Items and ask the user which one to wo
 4. Structure the Item body:
    - **Description:** Explain the goal and scope in detail. 
    - **Acceptance Criteria:** Use Gherkin scenarios to define testable conditions.
+   - **Test:** Create at least one test for each Gherkin scenario.
 5. Seek user validation. 
 6. Update the Item based on user feedback: `gh issue edit <ID> --body-file <file>`
 7. Set the status to `todo` once the user validates the Item: `gh issue edit <ID> --remove-label "specifying" --add-label "todo"`
@@ -101,7 +102,7 @@ Implement email and password authentication to allow existing users to log in se
 ### When to Decompose
 
 Decompose an Item when one or more of these conditions apply:
-- The Item has more than three acceptance criteria. 
+- The Item has more than seven acceptance criteria. 
 - The task affects multiple architectural layers. 
 - Multiple agents could work in parallel. 
 - Technical risks require isolated validation.
