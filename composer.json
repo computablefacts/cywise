@@ -68,6 +68,8 @@
     "require-dev": {
         "alebatistella/duskapiconf": "^1.2",
         "barryvdh/laravel-debugbar": "^3.15",
+        "behat/behat": "^4.1",
+        "behat/phpunit-assertions-extension": "^1.2",
         "fakerphp/faker": "^1.23",
         "filament/upgrade": "^4.0",
         "kitloong/laravel-migrations-generator": "^7.1",

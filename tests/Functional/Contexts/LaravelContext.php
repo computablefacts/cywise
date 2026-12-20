@@ -1,0 +1,110 @@
+<?php
+
+namespace Tests\Functional\Contexts;
+
+use App\Models\Tenant;
+use App\Models\User;
+use Behat\Behat\Context\Context;
+use Behat\Hook\AfterScenario;
+use Behat\Hook\BeforeScenario;
+use Behat\Step\Then;
+use Behat\Step\When;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Assert;
+
+final class LaravelContext implements Context
+{
+    private static ?Application $app = null;
+
+    private string $databaseName = '';
+
+    public function __construct()
+    {
+        self::boot();
+    }
+
+    private static function boot(): void
+    {
+        if (self::$app !== null) {
+            return;
+        }
+
+        putenv('APP_ENV=testing');
+        $_ENV['APP_ENV'] = 'testing';
+        $_SERVER['APP_ENV'] = 'testing';
+
+        /** @var Application $app */
+        $app = require dirname(__DIR__, 3).'/bootstrap/app.php';
+        $app->make(Kernel::class)->bootstrap();
+
+        self::$app = $app;
+
+        self::ensureDatabaseIsSeeded();
+    }
+
+    private static function ensureDatabaseIsSeeded(): void
+    {
+        $adminEmail = config('towerify.admin.email');
+
+        if (Schema::hasTable('users') && User::where('email', $adminEmail)->exists()) {
+            return;
+        }
+
+        Artisan::call('migrate', ['--force' => true]);
+        Artisan::call('db:seed', ['--class' => 'CywiseSeeder', '--force' => true]);
+    }
+
+    #[BeforeScenario]
+    public function beginTransaction(): void
+    {
+        DB::beginTransaction();
+    }
+
+    #[AfterScenario]
+    public function rollbackTransaction(): void
+    {
+        while (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+    }
+
+    #[When('I read the database name')]
+    public function readDatabaseName(): void
+    {
+        $this->databaseName = DB::connection()->getDatabaseName();
+    }
+
+    #[Then('the database name is :name')]
+    public function assertDatabaseName(string $name): void
+    {
+        Assert::assertSame($name, $this->databaseName);
+    }
+
+    #[Then('the admin user :email exists')]
+    public function assertAdminUserExists(string $email): void
+    {
+        Assert::assertTrue(User::where('email', $email)->exists());
+    }
+
+    #[When('I create a temporary tenant :name')]
+    public function createTemporaryTenant(string $name): void
+    {
+        Tenant::create(['name' => $name]);
+    }
+
+    #[Then('the tenant :name exists')]
+    public function assertTenantExists(string $name): void
+    {
+        Assert::assertTrue(Tenant::where('name', $name)->exists());
+    }
+
+    #[Then('the tenant :name does not exist')]
+    public function assertTenantDoesNotExist(string $name): void
+    {
+        Assert::assertFalse(Tenant::where('name', $name)->exists());
+    }
+}
