@@ -24,6 +24,21 @@ For languages other than English, apply equivalent clarity rules.
 - Run one process at a time. Each process contains user validation steps. Continue to the next applicable process only after the current process completes.
 - Never implement an Item that is not in `ia:ready` status. Never merge without user approval.
 
+## Concepts: Acceptance Criteria and Requirements
+
+The workflow uses two kinds of conditions, at two levels. They are not interchangeable.
+
+An **Acceptance Criterion** belongs to an Item. It describes a user-visible outcome: what the user can do, or what the user observes, once the Item is complete. Acceptance Criteria state the problem, not the solution. They never mention internal design, layers, classes, or implementation choices. The user validates them. End-to-end tests verify them on the finished Item.
+
+A **Requirement** belongs to a sub-item. It describes a technical behavior that one component must satisfy so that the parent Item meets its Acceptance Criteria. A Requirement states how the code must behave at unit level. It does not restate business value. The agent proposes it, the user validates it, and unit tests verify it.
+
+In short: an Acceptance Criterion says what the product must do for the user. A Requirement says what the code must do to satisfy an Acceptance Criterion.
+
+Traceability rules:
+- Every Requirement must serve at least one Acceptance Criterion of the parent Item. The sub-item body names the covered scenarios.
+- Every Acceptance Criterion must be covered by at least one Requirement, or by the direct implementation of a simple Item that needs no decomposition.
+- Verify Acceptance Criteria end-to-end only after all sub-item Requirements pass their unit tests.
+
 ## Select the Process
 
 Before you act, apply the first rule that matches the situation, then run that process:
@@ -35,7 +50,7 @@ Before you act, apply the first rule that matches the situation, then run that p
 
 If several rules match, show the matching Items and ask the user which one to work on.
 
-## Define: Create Requirements
+## Define: Specify an Item
 
 ### Process
 
@@ -44,8 +59,8 @@ If several rules match, show the matching Items and ask the user which one to wo
 3. Set the status to `ia:specifying`: `gh issue edit <ID> --add-label "ia:specifying"`
 4. Structure the Item body:
    - **Description:** Explain the goal and scope in detail. 
-   - **Acceptance Criteria:** Use Gherkin scenarios to define testable conditions.
-   - **Test:** Create at least one test for each Gherkin scenario.
+   - **Acceptance Criteria:** Use Gherkin scenarios to define user-visible, testable outcomes. Do not mention internal design or implementation.
+   - **Test:** Name at least one end-to-end test for each Gherkin scenario.
 5. Seek user validation. 
 6. Update the Item based on user feedback: `gh issue edit <ID> --body-file <file>`
 7. Set the status to `ia:todo` once the user validates the Item: `gh issue edit <ID> --remove-label "ia:specifying" --add-label "ia:todo"`
@@ -109,9 +124,10 @@ Decompose an Item when one or more of these conditions apply:
 
 ### Example Sub-item
 
-Each sub-item contains a Requirement (technical Gherkin "Rule" or "Scenario") and a Test (description of the required passing unit tests).
+Each sub-item contains a Description, a Requirement (technical Gherkin "Rule" or "Scenario"), and a Test (unit tests that verify the Requirement). The sub-item names the parent Acceptance Criteria that the Requirement covers.
+
 ```markdown
-Part of #ID.
+Part of #ID. Covers the "Failed login" and "Unregistered user" scenarios.
 
 ## Description
 
@@ -152,7 +168,7 @@ Validate the password hash during login. A mismatch returns a failure status. Th
 8. Ensure the sub-item has passing unit tests. 
 9. Commit the changes for the sub-item. 
 10. Set the sub-item status to `ia:review`: `gh issue edit <sub-ID> --remove-label "ia:ready" --add-label "ia:review"`
-11. Implement and run the parent Item acceptance criteria when all sub-items are in `ia:review`. 
+11. When all sub-items are in `ia:review`, verify the parent Item end-to-end: implement or adjust the end-to-end tests for each Acceptance Criterion, and run them against the complete implementation.
 12. Commit the changes for the parent Item once all tests pass. 
 13. Move the parent Item to `ia:review`: `gh issue edit <main-ID> --remove-label "ia:in-progress" --add-label "ia:review"`
 
@@ -168,7 +184,8 @@ Validate the password hash during login. A mismatch returns a failure status. Th
 
 ### Testing and Bug Fixes
 
-- Every Gherkin scenario must have an automated test.
+- Every Acceptance Criterion scenario in an Item has at least one end-to-end test.
+- Every Requirement scenario in a sub-item has at least one unit test.
 - For bugs: write a failing regression test first.
 - Observe every test passing before closing an issue.
 
