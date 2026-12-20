@@ -7,6 +7,7 @@ use Behat\Hook\AfterScenario;
 use Behat\Step\Given;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
+use Tests\Functional\Support\Variables;
 
 final class UserContext implements Context
 {
@@ -33,6 +34,24 @@ final class UserContext implements Context
     {
         tenant1User()->actAs();
         becomeCywiseAdmin();
+    }
+
+    #[Given('I am no longer a Cywise admin')]
+    public function demoteFromCywiseAdmin(): void
+    {
+        Config::set('towerify.admin.email', 'admin@cywise.local');
+    }
+
+    #[Given('I remember the current user tenant id as :name')]
+    public function rememberTenantId(string $name): void
+    {
+        Variables::set($name, Auth::user()->tenant_id);
+    }
+
+    #[Given('I remember the second tenant 1 user id as :name')]
+    public function rememberSecondTenant1UserId(string $name): void
+    {
+        Variables::set($name, tenant1User2()->id);
     }
 
     #[AfterScenario]

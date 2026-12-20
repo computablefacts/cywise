@@ -12,6 +12,8 @@ use Tests\Functional\Contexts\FileContext;
 use Tests\Functional\Contexts\LaravelContext;
 use Tests\Functional\Contexts\LeakContext;
 use Tests\Functional\Contexts\MockContext;
+use Tests\Functional\Contexts\OsqueryContext;
+use Tests\Functional\Contexts\RemoteActionContext;
 use Tests\Functional\Contexts\RpcContext;
 use Tests\Functional\Contexts\UserContext;
 use Tests\Functional\Contexts\VulnerabilityContext;
@@ -31,6 +33,8 @@ return (new Config())
                         EventContext::class,
                         FileContext::class,
                         LeakContext::class,
+                        OsqueryContext::class,
+                        RemoteActionContext::class,
                         RpcContext::class,
                         MockContext::class,
                         DatabaseContext::class,
