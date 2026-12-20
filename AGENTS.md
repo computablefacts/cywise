@@ -113,6 +113,10 @@ Each sub-item contains a Requirement (technical Gherkin "Rule" or "Scenario") an
 ```markdown
 Part of #ID.
 
+## Description
+
+Validate the password hash during login. A mismatch returns a failure status. The response does not disclose whether the account exists.
+
 ## Requirement
 
 **Scenario:** Credential validation logic
