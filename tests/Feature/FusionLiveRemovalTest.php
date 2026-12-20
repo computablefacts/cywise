@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\RemoteAction;
 use App\Models\User;
+use Database\Seeders\CywiseSeeder;
 use Illuminate\Support\Facades\Schema;
 
 test('fusionlive procedure is not available', function () {
@@ -36,4 +38,32 @@ test('fusionlive attributes are removed from user model', function () {
     expect($user->getFillable())->not->toContain('fusionlive_username');
     expect($user->getFillable())->not->toContain('fusionlive_password');
     expect(method_exists($user, 'fusionlivePassword'))->toBeFalse();
+});
+
+test('seeder removes fusionlive remote actions', function () {
+    RemoteAction::create([
+        'name' => 'fusionlive@workspaces',
+        'description' => 'FusionLive workspaces',
+        'url' => '/api/v2/private/endpoint',
+        'schema' => [],
+        'headers' => [],
+        'payload_template' => [],
+        'examples' => [],
+    ]);
+
+    expect(RemoteAction::where('name', 'like', 'fusionlive@%')->count())->toBe(1);
+
+    $method = new ReflectionMethod(CywiseSeeder::class, 'setupCyberBuddy');
+    $method->invoke(new CywiseSeeder());
+
+    expect(RemoteAction::where('name', 'like', 'fusionlive@%')->count())->toBe(0);
+});
+
+test('seeder whitelist has no fusionlive entries', function () {
+    $seeder = file_get_contents(database_path('seeders/CywiseSeeder.php'));
+
+    expect($seeder)->not->toContain("'fusionlive@documents'");
+    expect($seeder)->not->toContain("'fusionlive@groups'");
+    expect($seeder)->not->toContain("'fusionlive@users'");
+    expect($seeder)->not->toContain("'fusionlive@workspaces'");
 });

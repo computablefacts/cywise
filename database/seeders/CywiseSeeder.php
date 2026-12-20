@@ -661,6 +661,10 @@ class CywiseSeeder extends Seeder
 
     private function setupCyberBuddy(): void
     {
+        RemoteAction::query()
+            ->where('name', 'like', 'fusionlive@%')
+            ->delete();
+
         $whitelist = [
             'assets@get',
             'assets@list',
@@ -670,10 +674,6 @@ class CywiseSeeder extends Seeder
             'assets@unmonitor',
             'events@list',
             'events@socOperator',
-            'fusionlive@documents',
-            'fusionlive@groups',
-            'fusionlive@users',
-            'fusionlive@workspaces',
             'leaks@list',
             'notes@create',
             'reporting@create',
