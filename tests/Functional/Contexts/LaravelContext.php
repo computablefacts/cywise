@@ -12,10 +12,12 @@ use Behat\Step\When;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Assert;
+use Tests\Functional\Support\Variables;
 
 final class LaravelContext implements Context
 {
@@ -104,6 +106,9 @@ final class LaravelContext implements Context
     #[AfterScenario]
     public function rollbackTransaction(): void
     {
+        Carbon::setTestNow();
+        Variables::clear();
+
         while (DB::transactionLevel() > 0) {
             DB::rollBack();
         }

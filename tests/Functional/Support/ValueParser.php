@@ -6,7 +6,9 @@ final class ValueParser
 {
     public static function parse(?string $value): mixed
     {
-        if ($value === null || trim($value) === '') {
+        $value = Variables::resolve($value);
+
+        if (! is_string($value) || trim($value) === '') {
             return $value;
         }
 

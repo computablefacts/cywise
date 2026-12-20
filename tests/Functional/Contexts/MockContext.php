@@ -101,6 +101,9 @@ final class MockContext implements Context
     {
         Mockery::close();
         Facade::clearResolvedInstances();
-        LaravelContext::app()->forgetInstance(HttpFactory::class);
+
+        $app = LaravelContext::app();
+        $app->forgetInstance('am_api_utils');
+        $app->forgetInstance(HttpFactory::class);
     }
 }

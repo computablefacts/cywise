@@ -9,6 +9,7 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use PHPUnit\Framework\Assert;
 use Tests\Functional\Support\ValueParser;
+use Tests\Functional\Support\Variables;
 
 final class RpcContext implements Context
 {
@@ -66,6 +67,61 @@ final class RpcContext implements Context
         }
     }
 
+    #[Then('the RPC response contains the JSON fragment:')]
+    public function assertResponseFragment(DocString $fragment): void
+    {
+        $expected = json_decode($fragment->getContent(), true);
+
+        Assert::assertIsArray($expected, 'The expected fragment must be valid JSON.');
+        Assert::assertTrue(
+            $this->containsFragment($this->response, $expected),
+            'The RPC response does not contain the expected fragment.'
+        );
+    }
+
+    #[Then('the RPC response contains the JSON fragments:')]
+    public function assertResponseFragments(DocString $fragments): void
+    {
+        $expected = json_decode($fragments->getContent(), true);
+
+        Assert::assertIsArray($expected, 'The expected fragments must be valid JSON.');
+
+        foreach ($expected as $fragment) {
+            Assert::assertTrue(
+                $this->containsFragment($this->response, $fragment),
+                'The RPC response does not contain an expected fragment.'
+            );
+        }
+    }
+
+    #[Then('the RPC response error data contains:')]
+    public function assertErrorDataContains(DataTable $values): void
+    {
+        $data = $this->response['error']['data'] ?? [];
+
+        Assert::assertIsArray($data);
+
+        foreach ($values->asMap() as $key => $value) {
+            Assert::assertArrayHasKey($key, $data);
+            Assert::assertEquals(ValueParser::parse($value), $data[$key]);
+        }
+    }
+
+    #[Then('I store the RPC response value :path as :name')]
+    public function storeResponseValue(string $path, string $name): void
+    {
+        Variables::set($name, data_get($this->response, $path));
+    }
+
+    #[Then('the RPC response list :path has :count items')]
+    public function assertResponseListCount(string $path, string $count): void
+    {
+        $value = data_get($this->response, $path);
+
+        Assert::assertIsArray($value);
+        Assert::assertCount((int) $count, $value);
+    }
+
     #[Then('the RPC response has the structure:')]
     public function assertResponseStructure(DocString $structure): void
     {
@@ -73,6 +129,52 @@ final class RpcContext implements Context
 
         Assert::assertIsArray($expected, 'The expected structure must be valid JSON.');
         $this->assertStructure($expected, $this->response);
+    }
+
+    private function containsFragment(mixed $actual, mixed $fragment): bool
+    {
+        if ($this->matchesFragment($actual, $fragment)) {
+            return true;
+        }
+
+        if (! is_array($actual)) {
+            return false;
+        }
+
+        foreach ($actual as $value) {
+            if ($this->containsFragment($value, $fragment)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function matchesFragment(mixed $actual, mixed $fragment): bool
+    {
+        if (! is_array($fragment)) {
+            return $actual == $fragment;
+        }
+
+        if (! is_array($actual)) {
+            return false;
+        }
+
+        if (array_is_list($fragment)) {
+            return $actual == $fragment;
+        }
+
+        foreach ($fragment as $key => $value) {
+            if (! array_key_exists($key, $actual)) {
+                return false;
+            }
+
+            if (! $this->matchesFragment($actual[$key], $value)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function assertStructure(array $structure, mixed $actual, string $path = 'root'): void

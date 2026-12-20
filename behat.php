@@ -5,6 +5,7 @@ use Behat\Config\Extension;
 use Behat\Config\Profile;
 use Behat\Config\Suite;
 use Behat\PHPUnitAssertionsExtension\BehatPHPUnitAssertionsExtension;
+use Tests\Functional\Contexts\AssetContext;
 use Tests\Functional\Contexts\DatabaseContext;
 use Tests\Functional\Contexts\LaravelContext;
 use Tests\Functional\Contexts\MockContext;
@@ -21,6 +22,7 @@ return (new Config())
                     ->withContexts(
                         LaravelContext::class,
                         UserContext::class,
+                        AssetContext::class,
                         RpcContext::class,
                         MockContext::class,
                         DatabaseContext::class,
