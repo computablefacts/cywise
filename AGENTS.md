@@ -24,40 +24,36 @@ For languages other than English, apply equivalent clarity rules.
 - Run one process at a time. Each process contains user validation steps. Continue to the next applicable process only after the current process completes.
 - Never implement an Item that is not in `ia:ready` status. Never merge without user approval.
 
-## Tests
+## Concepts: Acceptance Criteria, Requirements and Tests
 
-Two test suites run in CI:
+The workflow uses two kinds of conditions, at two levels. They are not interchangeable. Each kind maps to one test suite.
 
-- Technical tests use Pest: `php vendor/bin/pest -c phpunit.xml --testdox`.
-- Functional tests use Behat: `php vendor/bin/behat`.
+An **Acceptance Criterion** belongs to an Item. It describes a user-visible outcome: what the user can do, or what the user observes, once the Item is complete. Acceptance Criteria state the problem, not the solution. They never mention internal design, layers, classes, or implementation choices. The user validates them.
 
-Technical tests live under `tests/Technical/Unit` and `tests/Technical/Feature`. Shared helpers and Pest support files stay at the root of `tests/`.
+Functional tests (Behat) verify Acceptance Criteria end-to-end on the finished Item. They exercise public interfaces: HTTP routes, RPC procedures and pages, with a real database and seeders. They live under `tests/Functional/features`. Behat contexts live under `tests/Functional/Contexts`. Behat configuration is `behat.php`. Run them with `php vendor/bin/behat`.
 
-Functional scenarios live under `tests/Functional/features`. Behat contexts live under `tests/Functional/Contexts`. Behat configuration is `behat.php`.
+A **Requirement** belongs to a sub-item. It describes a technical behavior that one component must satisfy so that the parent Item meets its Acceptance Criteria. A Requirement states how the code must behave at unit level. It does not restate business value. The agent proposes it, and the user validates it.
 
-## Concepts: Acceptance Criteria and Requirements
+Technical tests (Pest) verify Requirements. They test one component: models, factories, helpers, parsers, jobs, events, listeners, services, performance and configuration. They live under `tests/Technical/Unit` and `tests/Technical/Feature`. Shared helpers and Pest support files stay at the root of `tests/`. Run them with `php vendor/bin/pest -c phpunit.xml --testdox`.
 
-The workflow uses two kinds of conditions, at two levels. They are not interchangeable.
-
-An **Acceptance Criterion** belongs to an Item. It describes a user-visible outcome: what the user can do, or what the user observes, once the Item is complete. Acceptance Criteria state the problem, not the solution. They never mention internal design, layers, classes, or implementation choices. The user validates them. End-to-end tests verify them on the finished Item.
-
-A **Requirement** belongs to a sub-item. It describes a technical behavior that one component must satisfy so that the parent Item meets its Acceptance Criteria. A Requirement states how the code must behave at unit level. It does not restate business value. The agent proposes it, the user validates it, and unit tests verify it.
-
-In short: an Acceptance Criterion says what the product must do for the user. A Requirement says what the code must do to satisfy an Acceptance Criterion.
+In short: an Acceptance Criterion says what the product must do for the user, and a functional test verifies it. A Requirement says what the code must do to satisfy an Acceptance Criterion, and a technical test verifies it.
 
 Traceability rules:
 - Every Requirement must serve at least one Acceptance Criterion of the parent Item. The sub-item body names the covered scenarios.
 - Every Acceptance Criterion must be covered by at least one Requirement, or by the direct implementation of a simple Item that needs no decomposition.
-- Verify Acceptance Criteria end-to-end only after all sub-item Requirements pass their unit tests.
+- Every Acceptance Criterion has at least one functional test.
+- Every Requirement has at least one technical test.
+- Verify Acceptance Criteria end-to-end only after all sub-item Requirements pass their technical tests.
 
 ## Select the Process
 
 Before you act, apply the first rule that matches the situation, then run that process:
 1. The user requests a new feature or a bug fix, and no open Item covers it. Run Define. 
-2. One or more Items are in `ia:todo` status. Run Decompose. 
-3. One or more Items are in `ia:ready` status. Run Develop. 
-4. One or more Items are in `ia:review` status. Run Review and Merge. 
-5. No rule matches. Show the open Items with their statuses. Ask the user what to do. 
+2. One or more Items are in `ia:in-progress` status. Run Develop to resume the Item. Skip steps 1 to 4. Switch to the existing branch: `git switch issue/<ID>` 
+3. One or more Items are in `ia:todo` status. Run Decompose. 
+4. One or more Items are in `ia:ready` status. Run Develop. 
+5. One or more Items are in `ia:review` status. Run Review and Merge. 
+6. No rule matches. Show the open Items with their statuses. Ask the user what to do. 
 
 If several rules match, show the matching Items and ask the user which one to work on.
 
@@ -71,7 +67,7 @@ If several rules match, show the matching Items and ask the user which one to wo
 4. Structure the Item body:
    - **Description:** Explain the goal and scope in detail. 
    - **Acceptance Criteria:** Use Gherkin scenarios to define user-visible, testable outcomes. Do not mention internal design or implementation.
-   - **Test:** Name at least one end-to-end test for each Gherkin scenario.
+   - **Test:** Name at least one end-to-end test for each Gherkin scenario. 
 5. Seek user validation. 
 6. Update the Item based on user feedback: `gh issue edit <ID> --body-file <file>`
 7. Set the status to `ia:todo` once the user validates the Item: `gh issue edit <ID> --remove-label "ia:specifying" --add-label "ia:todo"`
@@ -105,9 +101,7 @@ Implement email and password authentication to allow existing users to log in se
 
 ## Test
 
-`AuthServiceTest::test_successful_login`
-`AuthServiceTest::test_failed_login`
-`AuthServiceTest::test_unregistered_user_login`
+`tests/Functional/features/authentication.feature` covers the "Successful login", "Failed login", and "Unregistered user" scenarios.
 ```
 
 ## Decompose: Break Items into Sub-items
@@ -167,7 +161,8 @@ Validate the password hash during login. A mismatch returns a failure status. Th
 4. Create a branch: `git switch -c issue/<ID>`
 5. Synchronize with GitHub: `gh issue view <main-ID>`. Check all sub-items. 
 6. Do not start implementation if any sub-item is `ia:blocked`. 
-7. For each sub-item:
+7. Write the end-to-end tests for each Acceptance Criterion of the parent Item. Run them. Confirm that each one fails. 
+8. For each sub-item:
    1. Synchronize with GitHub: `gh issue view <sub-ID>`
    2. Implement the changes. If the implementation requires clarification:
       1. Stop the implementation. 
@@ -176,12 +171,12 @@ Validate the password hash during login. A mismatch returns a failure status. Th
       4. Comment on the sub-item with the issue and the user's decisions: `gh issue comment <sub-ID> --body "<explanation>"`
       5. Set the sub-item status to `ia:ready` again: `gh issue edit <sub-ID> --remove-label "ia:blocked" --add-label "ia:ready"`
       6. Resume the implementation.
-8. Ensure the sub-item has passing unit tests. 
-9. Commit the changes for the sub-item. 
-10. Set the sub-item status to `ia:review`: `gh issue edit <sub-ID> --remove-label "ia:ready" --add-label "ia:review"`
-11. When all sub-items are in `ia:review`, verify the parent Item end-to-end: implement or adjust the end-to-end tests for each Acceptance Criterion, and run them against the complete implementation.
-12. Commit the changes for the parent Item once all tests pass. 
-13. Move the parent Item to `ia:review`: `gh issue edit <main-ID> --remove-label "ia:in-progress" --add-label "ia:review"`
+9. Ensure the sub-item has passing unit tests. 
+10. Commit the changes for the sub-item. 
+11. Set the sub-item status to `ia:review`: `gh issue edit <sub-ID> --remove-label "ia:ready" --add-label "ia:review"`
+12. When all sub-items are in `ia:review`, verify the parent Item end-to-end: adjust the end-to-end tests if the validated Acceptance Criteria changed, and run all of them against the complete implementation. 
+13. Commit the changes for the parent Item once all tests pass. 
+14. Move the parent Item to `ia:review`: `gh issue edit <main-ID> --remove-label "ia:in-progress" --add-label "ia:review"`
 
 ### Coding Rules
 
@@ -231,7 +226,8 @@ Validate credentials and reject invalid login attempts without exposing account 
 7. Seek user approval for the changes. 
 8. If the user identifies missing items:
    1. Create new sub-items if necessary. 
-   2. Run Develop again for these sub-items.
+   2. Set the Item status back to `ia:in-progress`: `gh issue edit <main-ID> --remove-label "ia:review" --add-label "ia:in-progress"`
+   3. Run Develop again for these sub-items. Resume Develop at step 8. Do not set the Item status again. Do not create the branch again.
 9. When the user approves the changes:
    1. Set the Item and all sub-items to `ia:done` status: `gh issue edit <ID> --remove-label "ia:review" --add-label "ia:done"`
    2. Merge the branch into the base branch: `git switch <base-branch> && git merge issue/<main-ID>`
