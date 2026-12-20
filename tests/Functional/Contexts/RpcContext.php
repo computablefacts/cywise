@@ -70,7 +70,7 @@ final class RpcContext implements Context
     #[Then('the RPC response contains the JSON fragment:')]
     public function assertResponseFragment(DocString $fragment): void
     {
-        $expected = json_decode($fragment->getContent(), true);
+        $expected = json_decode((string) Variables::resolve($fragment->getContent()), true);
 
         Assert::assertIsArray($expected, 'The expected fragment must be valid JSON.');
         Assert::assertTrue(
@@ -79,10 +79,22 @@ final class RpcContext implements Context
         );
     }
 
+    #[Then('the RPC response does not contain the JSON fragment:')]
+    public function assertResponseDoesNotContainFragment(DocString $fragment): void
+    {
+        $expected = json_decode((string) Variables::resolve($fragment->getContent()), true);
+
+        Assert::assertIsArray($expected, 'The expected fragment must be valid JSON.');
+        Assert::assertFalse(
+            $this->containsFragment($this->response, $expected),
+            'The RPC response contains the unexpected fragment.'
+        );
+    }
+
     #[Then('the RPC response contains the JSON fragments:')]
     public function assertResponseFragments(DocString $fragments): void
     {
-        $expected = json_decode($fragments->getContent(), true);
+        $expected = json_decode((string) Variables::resolve($fragments->getContent()), true);
 
         Assert::assertIsArray($expected, 'The expected fragments must be valid JSON.');
 
@@ -122,10 +134,24 @@ final class RpcContext implements Context
         Assert::assertCount((int) $count, $value);
     }
 
+    #[Then('the RPC response list :path has :key values:')]
+    public function assertResponseListValues(string $path, string $key, DocString $values): void
+    {
+        $list = data_get($this->response, $path);
+
+        Assert::assertIsArray($list);
+
+        $actual = array_map(fn ($item) => data_get($item, $key), $list);
+        $expected = json_decode((string) Variables::resolve($values->getContent()), true);
+
+        Assert::assertIsArray($expected);
+        Assert::assertSame($expected, $actual);
+    }
+
     #[Then('the RPC response has the structure:')]
     public function assertResponseStructure(DocString $structure): void
     {
-        $expected = json_decode($structure->getContent(), true);
+        $expected = json_decode((string) Variables::resolve($structure->getContent()), true);
 
         Assert::assertIsArray($expected, 'The expected structure must be valid JSON.');
         $this->assertStructure($expected, $this->response);

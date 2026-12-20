@@ -7,10 +7,13 @@ use Behat\Config\Suite;
 use Behat\PHPUnitAssertionsExtension\BehatPHPUnitAssertionsExtension;
 use Tests\Functional\Contexts\AssetContext;
 use Tests\Functional\Contexts\DatabaseContext;
+use Tests\Functional\Contexts\EventContext;
 use Tests\Functional\Contexts\LaravelContext;
+use Tests\Functional\Contexts\LeakContext;
 use Tests\Functional\Contexts\MockContext;
 use Tests\Functional\Contexts\RpcContext;
 use Tests\Functional\Contexts\UserContext;
+use Tests\Functional\Contexts\VulnerabilityContext;
 
 return (new Config())
     ->withProfile(
@@ -23,6 +26,9 @@ return (new Config())
                         LaravelContext::class,
                         UserContext::class,
                         AssetContext::class,
+                        VulnerabilityContext::class,
+                        EventContext::class,
+                        LeakContext::class,
                         RpcContext::class,
                         MockContext::class,
                         DatabaseContext::class,
