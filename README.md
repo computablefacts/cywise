@@ -69,16 +69,6 @@ fuités quotidiennement, avec un historique de 130 milliards d'identifiants (ema
 Détectez les identifiants compromis et les sites vulnérables à l'usurpation d'identité, puis recevez des alertes
 automatiques pour agir avant toute exploitation malveillante.
 
-### Honeypots intelligents
-
-:x: auto-hébergé :white_check_mark: SaaS
-
-**Piégez les attaquants avant qu'ils ne frappent.** Cywise déploie et maintient des leurres numériques conçus pour
-attirer les cybercriminels et révéler leurs attaques en temps réel. Ces honeypots permettent d'identifier les menaces
-actives, de déterminer si votre entreprise est spécifiquement ciblée, et d'évaluer les risques encourus par votre
-infrastructure réelle. Une solution discrète pour comprendre les tactiques des attaquants avant qu'ils ne touchent vos
-systèmes critiques.
-
 ## Protéger les actifs internes de l'entreprise
 
 ### Hardening

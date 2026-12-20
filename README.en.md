@@ -64,12 +64,6 @@ Cywise integrates all essential features for SMEs.
 
 **Prevention of attacks through active monitoring.** Anticipate risks by analyzing 10 million leaked credentials daily, with a history of 130 billion credentials (emails, passwords, domains, etc.). Detect compromised credentials and sites vulnerable to identity theft, then receive automatic alerts to act before any malicious exploitation.
 
-### Intelligent Honeypots
-
-:x: self-hosted :white_check_mark: SaaS
-
-**Trap attackers before they strike.** Cywise deploys and maintains digital decoys designed to attract cybercriminals and reveal their attacks in real-time. These honeypots allow you to identify active threats, determine if your company is specifically targeted, and assess the risks incurred by your real infrastructure. A discreet solution to understand attacker tactics before they touch your critical systems.
-
 ## Protect the company's internal assets
 
 ### Hardening
