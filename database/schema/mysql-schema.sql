@@ -1290,8 +1290,6 @@ CREATE TABLE `users` (
   `email_verified_at` timestamp NULL DEFAULT NULL,
   `password` varchar(191) DEFAULT NULL,
   `ynh_password` varchar(191) DEFAULT NULL,
-  `fusionlive_username` text DEFAULT NULL,
-  `fusionlive_password` text DEFAULT NULL,
   `two_factor_secret` text DEFAULT NULL,
   `two_factor_recovery_codes` text DEFAULT NULL,
   `two_factor_confirmed_at` timestamp NULL DEFAULT NULL,
@@ -1820,5 +1818,6 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (205,'2026_08_02_17
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (206,'2026_08_02_171838_drop_ynh_users_table',4);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (207,'2026_07_23_000000_add_ossec_rule_result_osquery_rule',5);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (208,'2026_11_07_081505_create_translations_table',5);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (209,'2026_12_20_120000_drop_fusionlive_credentials_from_users_table',6);
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;

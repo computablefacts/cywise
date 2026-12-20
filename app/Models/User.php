@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\AgentSquad\ActionsRegistry;
 use App\Helpers\MailCoach;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -39,8 +38,6 @@ use Wave\User as WaveUser;
  * @property ?string whatsapp_webhook_secret
  * @property ?string whatsapp_phone_number
  * @property ?int superset_id
- * @property ?string fusionlive_username
- * @property ?string fusionlive_password
  */
 class User extends WaveUser
 {
@@ -76,8 +73,6 @@ class User extends WaveUser
         'whatsapp_phone_number_id',
         'whatsapp_webhook_secret',
         'whatsapp_phone_number',
-        'fusionlive_username',
-        'fusionlive_password',
     ];
 
     /**
@@ -96,8 +91,6 @@ class User extends WaveUser
         'whatsapp_phone_number_id',
         'whatsapp_webhook_secret',
         'whatsapp_phone_number',
-        'fusionlive_username',
-        'fusionlive_password',
     ];
 
     /**
@@ -118,14 +111,6 @@ class User extends WaveUser
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class);
-    }
-
-    protected function fusionlivePassword(): Attribute
-    {
-        return Attribute::make(
-            get: fn(?string $value) => $value ? cywise_unhash($value) : null,
-            set: fn(?string $value) => $value ? cywise_hash($value) : null,
-        );
     }
 
     protected static function boot()
