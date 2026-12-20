@@ -14,6 +14,7 @@ use Tests\Functional\Contexts\LeakContext;
 use Tests\Functional\Contexts\MockContext;
 use Tests\Functional\Contexts\OsqueryContext;
 use Tests\Functional\Contexts\RemoteActionContext;
+use Tests\Functional\Contexts\ReportContext;
 use Tests\Functional\Contexts\RpcContext;
 use Tests\Functional\Contexts\UserContext;
 use Tests\Functional\Contexts\VulnerabilityContext;
@@ -35,6 +36,7 @@ return (new Config())
                         LeakContext::class,
                         OsqueryContext::class,
                         RemoteActionContext::class,
+                        ReportContext::class,
                         RpcContext::class,
                         MockContext::class,
                         DatabaseContext::class,

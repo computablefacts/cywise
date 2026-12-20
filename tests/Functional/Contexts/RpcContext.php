@@ -44,6 +44,12 @@ final class RpcContext implements Context
         Assert::assertArrayHasKey('result', $this->response);
     }
 
+    #[Then('the RPC call fails')]
+    public function assertCallFails(): void
+    {
+        Assert::assertArrayHasKey('error', $this->response);
+    }
+
     #[Then('the RPC call fails with code :code')]
     public function assertCallFailsWithCode(string $code): void
     {
@@ -162,6 +168,18 @@ final class RpcContext implements Context
         sort($actual);
 
         Assert::assertSame($expected, $actual);
+    }
+
+    #[Then('the RPC response value :path contains :text')]
+    public function assertResponseValueContains(string $path, string $text): void
+    {
+        Assert::assertStringContainsString($text, (string) data_get($this->response, $path));
+    }
+
+    #[Then('the RPC response value :path ends with :text')]
+    public function assertResponseValueEndsWith(string $path, string $text): void
+    {
+        Assert::assertStringEndsWith($text, (string) data_get($this->response, $path));
     }
 
     #[Then('the RPC response has the structure:')]
