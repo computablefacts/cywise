@@ -148,6 +148,22 @@ final class RpcContext implements Context
         Assert::assertSame($expected, $actual);
     }
 
+    #[Then('the RPC response value :path has keys:')]
+    public function assertResponseValueHasKeys(string $path, DataTable $keys): void
+    {
+        $value = data_get($this->response, $path);
+
+        Assert::assertIsArray($value);
+
+        $expected = array_map(fn (array $row) => $row[0], $keys->asLists());
+        $actual = array_keys($value);
+
+        sort($expected);
+        sort($actual);
+
+        Assert::assertSame($expected, $actual);
+    }
+
     #[Then('the RPC response has the structure:')]
     public function assertResponseStructure(DocString $structure): void
     {

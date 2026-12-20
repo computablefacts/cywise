@@ -8,6 +8,7 @@ use Behat\PHPUnitAssertionsExtension\BehatPHPUnitAssertionsExtension;
 use Tests\Functional\Contexts\AssetContext;
 use Tests\Functional\Contexts\DatabaseContext;
 use Tests\Functional\Contexts\EventContext;
+use Tests\Functional\Contexts\FileContext;
 use Tests\Functional\Contexts\LaravelContext;
 use Tests\Functional\Contexts\LeakContext;
 use Tests\Functional\Contexts\MockContext;
@@ -28,6 +29,7 @@ return (new Config())
                         AssetContext::class,
                         VulnerabilityContext::class,
                         EventContext::class,
+                        FileContext::class,
                         LeakContext::class,
                         RpcContext::class,
                         MockContext::class,
