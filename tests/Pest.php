@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__.'/AsUsersHelpers.php';
 require_once __DIR__.'/Technical/Helpers/AssetsProcedureHelpers.php';
 
 /*
