@@ -22,6 +22,18 @@ final class MockContext implements Context
         Http::fake([$url => Http::response(json_decode($body->getContent(), true), 200)]);
     }
 
+    #[Given('the HTTP service :url returns the sequence:')]
+    public function fakeHttpServiceSequence(string $url, DocString $bodies): void
+    {
+        $sequence = Http::sequence();
+
+        foreach (json_decode($bodies->getContent(), true) as $body) {
+            $sequence->push($body);
+        }
+
+        Http::fake([$url => $sequence]);
+    }
+
     #[Given('the HTTP service :url returns status :status with:')]
     public function fakeHttpServiceWithStatus(string $url, string $status, DocString $body): void
     {

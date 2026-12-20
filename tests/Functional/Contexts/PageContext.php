@@ -13,6 +13,7 @@ use App\Models\Trial;
 use App\Models\User;
 use Behat\Behat\Context\Context;
 use Behat\Step\DataTable;
+use Behat\Step\DocString;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
@@ -128,6 +129,37 @@ final class PageContext implements Context
         $this->handle(Request::create((string) Variables::resolve($uri), 'POST', $payload));
     }
 
+    #[When('I request JSON :uri')]
+    public function requestJson(string $uri): void
+    {
+        $request = Request::create(
+            (string) Variables::resolve($uri),
+            'GET',
+            [],
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        $this->handle($request);
+    }
+
+    #[When('I post JSON :uri with body:')]
+    public function postJson(string $uri, DocString $body): void
+    {
+        $request = Request::create(
+            (string) Variables::resolve($uri),
+            'POST',
+            [],
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'],
+            (string) Variables::resolve($body->getContent())
+        );
+
+        $this->handle($request);
+    }
+
     #[Then('the response status is :status')]
     public function assertStatus(string $status): void
     {
@@ -186,6 +218,58 @@ final class PageContext implements Context
         Assert::assertEquals(json_decode($json, true), $this->json);
     }
 
+    #[Then('the response JSON contains:')]
+    public function assertJsonContains(DataTable $values): void
+    {
+        foreach ($values->asMap() as $path => $value) {
+            Assert::assertEquals(
+                ValueParser::parse($value),
+                data_get($this->json, $path),
+                "Unexpected value at {$path}."
+            );
+        }
+    }
+
+    #[Then('the response JSON list :path has :count items')]
+    public function assertJsonListCount(string $path, string $count): void
+    {
+        $list = data_get($this->json, $path);
+
+        Assert::assertIsArray($list);
+        Assert::assertCount((int) $count, $list);
+    }
+
+    #[Then('the response JSON value :path matches :pattern')]
+    public function assertJsonValueMatches(string $path, string $pattern): void
+    {
+        Assert::assertMatchesRegularExpression('~'.$pattern.'~', (string) data_get($this->json, $path));
+    }
+
+    #[Then('the response JSON value :path has keys:')]
+    public function assertJsonValueHasKeys(string $path, DataTable $keys): void
+    {
+        $value = data_get($this->json, $path);
+
+        Assert::assertIsArray($value);
+
+        $expected = array_map(fn (array $row) => $row[0], $keys->asLists());
+        $actual = array_keys($value);
+
+        sort($expected);
+        sort($actual);
+
+        Assert::assertSame($expected, $actual);
+    }
+
+    #[Then('the response JSON has the structure:')]
+    public function assertJsonStructure(DocString $structure): void
+    {
+        $expected = json_decode((string) Variables::resolve($structure->getContent()), true);
+
+        Assert::assertIsArray($expected, 'The expected structure must be valid JSON.');
+        $this->assertStructure($expected, $this->json);
+    }
+
     #[Then('the cache contains discovery results :subdomains for domain :domain')]
     public function assertDiscoveryCache(string $subdomains, string $domain): void
     {
@@ -207,6 +291,37 @@ final class PageContext implements Context
         $trial = Trial::where('hash', Variables::get('trial_hash'))->firstOrFail();
 
         Assert::assertEquals(json_decode($subdomains, true), $trial->subdomains);
+    }
+
+    private function assertStructure(array $structure, mixed $actual, string $path = 'root'): void
+    {
+        Assert::assertIsArray($actual, "Expected an array at {$path}.");
+
+        if ($structure === []) {
+            Assert::assertSame([], $actual, "Expected an empty array at {$path}.");
+            return;
+        }
+
+        if (array_is_list($structure) && count($structure) === 1 && is_array($structure[0])) {
+            foreach ($actual as $index => $item) {
+                $this->assertStructure($structure[0], $item, "{$path}.{$index}");
+            }
+            return;
+        }
+
+        $expectedKeys = array_keys($structure);
+        sort($expectedKeys);
+
+        $actualKeys = array_keys($actual);
+        sort($actualKeys);
+
+        Assert::assertSame($expectedKeys, $actualKeys, "Unexpected keys at {$path}.");
+
+        foreach ($structure as $key => $value) {
+            if (is_array($value)) {
+                $this->assertStructure($value, $actual[$key], "{$path}.{$key}");
+            }
+        }
     }
 
     private function handle(Request $request): void

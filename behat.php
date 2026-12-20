@@ -6,6 +6,7 @@ use Behat\Config\Profile;
 use Behat\Config\Suite;
 use Behat\PHPUnitAssertionsExtension\BehatPHPUnitAssertionsExtension;
 use Tests\Functional\Contexts\AssetContext;
+use Tests\Functional\Contexts\CyberBuddyContext;
 use Tests\Functional\Contexts\DatabaseContext;
 use Tests\Functional\Contexts\EventContext;
 use Tests\Functional\Contexts\FileContext;
@@ -13,6 +14,7 @@ use Tests\Functional\Contexts\LaravelContext;
 use Tests\Functional\Contexts\LeakContext;
 use Tests\Functional\Contexts\MockContext;
 use Tests\Functional\Contexts\OsqueryContext;
+use Tests\Functional\Contexts\OssecContext;
 use Tests\Functional\Contexts\PageContext;
 use Tests\Functional\Contexts\RemoteActionContext;
 use Tests\Functional\Contexts\ReportContext;
@@ -35,7 +37,9 @@ return (new Config())
                         EventContext::class,
                         FileContext::class,
                         LeakContext::class,
+                        CyberBuddyContext::class,
                         OsqueryContext::class,
+                        OssecContext::class,
                         PageContext::class,
                         RemoteActionContext::class,
                         ReportContext::class,
