@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 
 class ChunkAssistant
 {
-    private string $model = 'deepseek-ai/DeepSeek-V4-Flash';
+    private string $model = 'deepseek-ai/DeepSeek-V4.1-Flash-1214';
     private string $chunk;
     private int $timeoutInSeconds = 60;
     private LanguageEnum $lang = LanguageEnum::FRENCH;

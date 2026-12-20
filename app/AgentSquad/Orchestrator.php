@@ -22,7 +22,7 @@ class Orchestrator
     /** @var AbstractAction[] $commands */
     private array $commands = [];
 
-    public function __construct(string $model = 'deepseek-ai/DeepSeek-V4-Flash')
+    public function __construct(string $model = 'deepseek-ai/DeepSeek-V4.1-Flash-1214')
     {
         $this->model = $model;
     }

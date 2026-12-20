@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class TextAssistant
 {
-    private string $model = 'deepseek-ai/DeepSeek-V4-Flash';
+    private string $model = 'deepseek-ai/DeepSeek-V4.1-Flash-1214';
     private int $timeoutInSeconds = 60;
     private string|array|null $messages = null;
     private ?string $threadId = null;
