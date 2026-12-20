@@ -20,17 +20,17 @@ For languages other than English, apply equivalent clarity rules.
 
 - GitHub Issues are the sole source of truth.
 - An Item is a main Issue. A sub-item is a child Issue linked to an Item.
-- Item statuses are GitHub labels. The status flow is: `specifying` → `todo` → `ready` → `in-progress` → `review` → `done`. An Item or a sub-item can hold the temporary status `blocked`.
+- Item statuses are GitHub labels. The status flow is: `ia:specifying` → `ia:todo` → `ia:ready` → `ia:in-progress` → `ia:review` → `ia:done`. An Item or a sub-item can hold the temporary status `ia:blocked`.
 - Run one process at a time. Each process contains user validation steps. Continue to the next applicable process only after the current process completes.
-- Never implement an Item that is not in `ready` status. Never merge without user approval.
+- Never implement an Item that is not in `ia:ready` status. Never merge without user approval.
 
 ## Select the Process
 
 Before you act, apply the first rule that matches the situation, then run that process:
 1. The user requests a new feature or a bug fix, and no open Item covers it. Run Define. 
-2. One or more Items are in `todo` status. Run Decompose. 
-3. One or more Items are in `ready` status. Run Develop. 
-4. One or more Items are in `review` status. Run Review and Merge. 
+2. One or more Items are in `ia:todo` status. Run Decompose. 
+3. One or more Items are in `ia:ready` status. Run Develop. 
+4. One or more Items are in `ia:review` status. Run Review and Merge. 
 5. No rule matches. Show the open Items with their statuses. Ask the user what to do. 
 
 If several rules match, show the matching Items and ask the user which one to work on.
@@ -41,14 +41,14 @@ If several rules match, show the matching Items and ask the user which one to wo
 
 1. Review the user's request. 
 2. Create the Item: `gh issue create --title "<title>" --body-file <file>`
-3. Set the status to `specifying`: `gh issue edit <ID> --add-label "specifying"`
+3. Set the status to `ia:specifying`: `gh issue edit <ID> --add-label "ia:specifying"`
 4. Structure the Item body:
    - **Description:** Explain the goal and scope in detail. 
    - **Acceptance Criteria:** Use Gherkin scenarios to define testable conditions.
    - **Test:** Create at least one test for each Gherkin scenario.
 5. Seek user validation. 
 6. Update the Item based on user feedback: `gh issue edit <ID> --body-file <file>`
-7. Set the status to `todo` once the user validates the Item: `gh issue edit <ID> --remove-label "specifying" --add-label "todo"`
+7. Set the status to `ia:todo` once the user validates the Item: `gh issue edit <ID> --remove-label "ia:specifying" --add-label "ia:todo"`
 
 ### Example Item
 
@@ -88,15 +88,15 @@ Implement email and password authentication to allow existing users to log in se
 
 ### Process
 
-1. List all Items in `todo` status: `gh issue list --label "todo"`
+1. List all Items in `ia:todo` status: `gh issue list --label "ia:todo"`
 2. Analyze all listed Items. 
-3. Set simple Items directly to `ready` status: `gh issue edit <ID> --remove-label "todo" --add-label "ready"`
-4. Tell the user which Items are now `ready`. 
+3. Set simple Items directly to `ia:ready` status: `gh issue edit <ID> --remove-label "ia:todo" --add-label "ia:ready"`
+4. Tell the user which Items are now `ia:ready`. 
 5. Show the user the Items that require decomposition. 
 6. Ask the user to pick an Item to decompose. 
 7. Propose sub-items for technical sub-tasks. 
 8. Seek user feedback and validation. Update the proposal based on feedback. 
-9. Create all sub-item at once in `ready` status after user validation: `gh issue create --title "<title>" --body-file <file> --label "ready"`
+9. Create all sub-item at once in `ia:ready` status after user validation: `gh issue create --title "<title>" --body-file <file> --label "ia:ready"`
 10. Link each sub-item to the main Item: `gh issue edit <sub-ID> --add-parent <main-ID>`
 
 ### When to Decompose
@@ -130,27 +130,27 @@ Part of #ID.
 
 ### Process
 
-1. List all Items in `ready` status: `gh issue list --label "ready"`. Exclude sub-items from this list. 
-2. Ask the user which `ready` Item to start. 
-3. Set the Item status to `in-progress`: `gh issue edit <ID> --remove-label "ready" --add-label "in-progress"`
+1. List all Items in `ia:ready` status: `gh issue list --label "ia:ready"`. Exclude sub-items from this list. 
+2. Ask the user which `ia:ready` Item to start. 
+3. Set the Item status to `ia:in-progress`: `gh issue edit <ID> --remove-label "ia:ready" --add-label "ia:in-progress"`
 4. Create a branch: `git switch -c issue/<ID>`
 5. Synchronize with GitHub: `gh issue view <main-ID>`. Check all sub-items. 
-6. Do not start implementation if any sub-item is `blocked`. 
+6. Do not start implementation if any sub-item is `ia:blocked`. 
 7. For each sub-item:
    1. Synchronize with GitHub: `gh issue view <sub-ID>`
    2. Implement the changes. If the implementation requires clarification:
       1. Stop the implementation. 
-      2. Set the sub-item status to `blocked`: `gh issue edit <sub-ID> --remove-label "ready" --add-label "blocked"`
+      2. Set the sub-item status to `ia:blocked`: `gh issue edit <sub-ID> --remove-label "ia:ready" --add-label "ia:blocked"`
       3. Ask the user for clarification.
       4. Comment on the sub-item with the issue and the user's decisions: `gh issue comment <sub-ID> --body "<explanation>"`
-      5. Set the sub-item status to ready again: `gh issue edit <sub-ID> --remove-label "blocked" --add-label "ready"`
+      5. Set the sub-item status to `ia:ready` again: `gh issue edit <sub-ID> --remove-label "ia:blocked" --add-label "ia:ready"`
       6. Resume the implementation.
 8. Ensure the sub-item has passing unit tests. 
 9. Commit the changes for the sub-item. 
-10. Set the sub-item status to review: `gh issue edit <sub-ID> --remove-label "ready" --add-label "review"`
-11. Implement and run the parent Item acceptance criteria when all sub-items are in `review`. 
+10. Set the sub-item status to `ia:review`: `gh issue edit <sub-ID> --remove-label "ia:ready" --add-label "ia:review"`
+11. Implement and run the parent Item acceptance criteria when all sub-items are in `ia:review`. 
 12. Commit the changes for the parent Item once all tests pass. 
-13. Move the parent Item to review: `gh issue edit <main-ID> --remove-label "in-progress" --add-label "review"`
+13. Move the parent Item to `ia:review`: `gh issue edit <main-ID> --remove-label "ia:in-progress" --add-label "ia:review"`
 
 ### Coding Rules
 
@@ -190,18 +190,18 @@ Validate credentials and reject invalid login attempts without exposing account 
 
 ### Process
 
-1. List all Items in review status: `gh issue list --label "review"`. Exclude sub-items from this list. 
-2. Ask the user which `review` Item to review. 
+1. List all Items in `ia:review` status: `gh issue list --label "ia:review"`. Exclude sub-items from this list. 
+2. Ask the user which `ia:review` Item to review. 
 3. Switch to the branch of the selected Item: `git switch issue/<main-ID>`
 4. Synchronize with GitHub: `gh issue view <main-ID>`
-5. Check that all sub-items are in `review` status. 
+5. Check that all sub-items are in `ia:review` status. 
 6. Summarize the work performed. 
 7. Seek user approval for the changes. 
 8. If the user identifies missing items:
    1. Create new sub-items if necessary. 
    2. Run Develop again for these sub-items.
 9. When the user approves the changes:
-   1. Set the Item and all sub-items to `done` status: `gh issue edit <ID> --remove-label "review" --add-label "done"`
+   1. Set the Item and all sub-items to `ia:done` status: `gh issue edit <ID> --remove-label "ia:review" --add-label "ia:done"`
    2. Merge the branch into the base branch: `git switch <base-branch> && git merge issue/<main-ID>`
    3. Close the GitHub Issues: `gh issue close <ID>`
    4. Delete the branch: `git branch -d issue/<main-ID>`
