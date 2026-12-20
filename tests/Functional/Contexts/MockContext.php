@@ -39,6 +39,12 @@ final class MockContext implements Context
             ->andReturn(['subdomains' => $list]);
     }
 
+    #[Given('the vulnerability scanner expects no discovery for :domain')]
+    public function expectNoDiscovery(string $domain): void
+    {
+        VulnerabilityScannerApiUtilsFacade::shouldReceive('discover_public')->never();
+    }
+
     #[Given('the vulnerability scanner expects a ports scan for :asset returning task :taskId')]
     public function expectPortsScan(string $asset, string $taskId): void
     {

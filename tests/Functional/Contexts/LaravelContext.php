@@ -14,8 +14,10 @@ use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Assert;
 use Tests\Functional\Support\Variables;
 
@@ -108,6 +110,8 @@ final class LaravelContext implements Context
     {
         Carbon::setTestNow();
         Variables::clear();
+        Cache::flush();
+        Storage::forgetDisk('public');
 
         while (DB::transactionLevel() > 0) {
             DB::rollBack();

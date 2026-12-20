@@ -13,6 +13,7 @@ use Tests\Functional\Contexts\LaravelContext;
 use Tests\Functional\Contexts\LeakContext;
 use Tests\Functional\Contexts\MockContext;
 use Tests\Functional\Contexts\OsqueryContext;
+use Tests\Functional\Contexts\PageContext;
 use Tests\Functional\Contexts\RemoteActionContext;
 use Tests\Functional\Contexts\ReportContext;
 use Tests\Functional\Contexts\RpcContext;
@@ -35,6 +36,7 @@ return (new Config())
                         FileContext::class,
                         LeakContext::class,
                         OsqueryContext::class,
+                        PageContext::class,
                         RemoteActionContext::class,
                         ReportContext::class,
                         RpcContext::class,
