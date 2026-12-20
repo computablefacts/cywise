@@ -11,6 +11,7 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -25,6 +26,13 @@ final class LaravelContext implements Context
     public function __construct()
     {
         self::boot();
+    }
+
+    public static function app(): Application
+    {
+        self::boot();
+
+        return self::$app;
     }
 
     private static function boot(): void
@@ -43,6 +51,8 @@ final class LaravelContext implements Context
 
         self::$app = $app;
 
+        require_once dirname(__DIR__, 2).'/Helpers/AsUsersHelpers.php';
+
         self::ensureDatabaseIsSeeded();
     }
 
@@ -56,6 +66,33 @@ final class LaravelContext implements Context
 
         Artisan::call('migrate', ['--force' => true]);
         Artisan::call('db:seed', ['--class' => 'CywiseSeeder', '--force' => true]);
+    }
+
+    public static function callRpc(string $procedure, array $params = []): array
+    {
+        $payload = [
+            'jsonrpc' => '2.0',
+            'method' => $procedure,
+            'params' => $params,
+            'id' => 1,
+        ];
+
+        $request = Request::create(
+            '/api/v2/private/endpoint',
+            'POST',
+            [],
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_ACCEPT' => 'application/json',
+            ],
+            json_encode($payload)
+        );
+
+        $response = self::app()->handle($request);
+
+        return json_decode($response->getContent(), true) ?? [];
     }
 
     #[BeforeScenario]

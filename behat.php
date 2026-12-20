@@ -5,7 +5,11 @@ use Behat\Config\Extension;
 use Behat\Config\Profile;
 use Behat\Config\Suite;
 use Behat\PHPUnitAssertionsExtension\BehatPHPUnitAssertionsExtension;
+use Tests\Functional\Contexts\DatabaseContext;
 use Tests\Functional\Contexts\LaravelContext;
+use Tests\Functional\Contexts\MockContext;
+use Tests\Functional\Contexts\RpcContext;
+use Tests\Functional\Contexts\UserContext;
 
 return (new Config())
     ->withProfile(
@@ -14,6 +18,12 @@ return (new Config())
             ->withSuite(
                 (new Suite('functional'))
                     ->withPaths('%paths.base%/tests/Functional/features')
-                    ->withContexts(LaravelContext::class)
+                    ->withContexts(
+                        LaravelContext::class,
+                        UserContext::class,
+                        RpcContext::class,
+                        MockContext::class,
+                        DatabaseContext::class,
+                    )
             )
     );
