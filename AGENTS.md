@@ -24,6 +24,17 @@ For languages other than English, apply equivalent clarity rules.
 - Run one process at a time. Each process contains user validation steps. Continue to the next applicable process only after the current process completes.
 - Never implement an Item that is not in `ia:ready` status. Never merge without user approval.
 
+## Tests
+
+Two test suites run in CI:
+
+- Technical tests use Pest: `php vendor/bin/pest -c phpunit.xml --testdox`.
+- Functional tests use Behat: `php vendor/bin/behat`.
+
+Technical tests live under `tests/Technical/Unit` and `tests/Technical/Feature`. Shared helpers and Pest support files stay at the root of `tests/`.
+
+Functional scenarios live under `tests/Functional/features`. Behat contexts live under `tests/Functional/Contexts`. Behat configuration is `behat.php`.
+
 ## Concepts: Acceptance Criteria and Requirements
 
 The workflow uses two kinds of conditions, at two levels. They are not interchangeable.
