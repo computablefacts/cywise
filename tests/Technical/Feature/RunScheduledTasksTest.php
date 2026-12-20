@@ -10,7 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Mockery;
 use Mockery\MockInterface;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 
 class RunScheduledTasksTest extends TestCaseWithDb
 {

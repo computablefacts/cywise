@@ -7,7 +7,7 @@ use App\Enums\LanguageEnum;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 
 class AudioAssistantTest extends TestCaseWithDb
 {

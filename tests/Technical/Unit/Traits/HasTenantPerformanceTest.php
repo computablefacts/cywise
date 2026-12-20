@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 // Use Pest syntax as the helpers seem to expect it
-uses(\Tests\TestCaseWithDb::class);
+uses(\Tests\Technical\Support\TestCaseWithDb::class);
 
 test('it does not perform n plus 1 queries for shares', function () {
     // 1. Create a user to share with

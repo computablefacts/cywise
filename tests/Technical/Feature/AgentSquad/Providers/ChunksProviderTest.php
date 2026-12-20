@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 
 final class ChunksProviderTest extends TestCaseWithDb
 {

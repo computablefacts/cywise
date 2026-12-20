@@ -7,7 +7,7 @@ use App\AgentSquad\Assistants\TextAssistant;
 use App\Enums\LanguageEnum;
 use App\Models\Translation;
 use Illuminate\Support\Facades\Http;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 use Mockery;
 
 class ChunkAssistantTranslationTest extends TestCaseWithDb

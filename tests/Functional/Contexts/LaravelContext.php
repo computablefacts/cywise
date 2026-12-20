@@ -56,7 +56,6 @@ final class LaravelContext implements Context
         self::$app = $app;
 
         require_once dirname(__DIR__, 2).'/Helpers/AsUsersHelpers.php';
-        require_once dirname(__DIR__, 2).'/Helpers/AssetsProcedureHelpers.php';
 
         self::ensureDatabaseIsSeeded();
     }

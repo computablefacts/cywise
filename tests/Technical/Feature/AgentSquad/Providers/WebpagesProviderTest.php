@@ -8,7 +8,7 @@ use App\AgentSquad\Providers\WebpagesProvider;
 use App\Enums\LanguageEnum;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 
 final class WebpagesProviderTest extends TestCaseWithDb
 {

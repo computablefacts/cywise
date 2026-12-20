@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 
 class ChunkAssistantTest extends TestCaseWithDb
 {

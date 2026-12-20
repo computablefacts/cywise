@@ -10,7 +10,7 @@ use App\Models\Scan;
 use App\Models\YnhOsquery;
 use App\Models\YnhServer;
 use Illuminate\Support\Facades\Http;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 
 class GenerateAiRemediationListenerTest extends TestCaseWithDb
 {

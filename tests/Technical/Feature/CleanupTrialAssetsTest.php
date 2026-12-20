@@ -10,7 +10,7 @@ use App\Models\Trial;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 use Wave\Plan;
 use Wave\Subscription;
 

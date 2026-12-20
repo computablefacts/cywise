@@ -10,7 +10,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 
 class QueryKnowledgeBaseTest extends TestCaseWithDb
 {

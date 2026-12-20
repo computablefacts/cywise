@@ -6,7 +6,7 @@ use App\Notifications\Notifiables\FreshdeskNotifiable;
 use App\Notifications\Notification;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
-use Tests\TestCaseNoDb;
+use Tests\Technical\Support\TestCaseNoDb;
 
 class FreshdeskNotifiableTest extends TestCaseNoDb
 {

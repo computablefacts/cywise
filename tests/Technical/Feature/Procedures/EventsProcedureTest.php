@@ -10,7 +10,7 @@ use App\Models\YnhOsqueryRule;
 use App\Models\YnhServer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 
 class EventsProcedureTest extends TestCaseWithDb
 {

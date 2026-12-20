@@ -3,7 +3,7 @@
 namespace Tests\Technical\Unit\Console\Commands;
 
 use Illuminate\Support\Facades\Storage;
-use Tests\TestCaseNoDb;
+use Tests\Technical\Support\TestCaseNoDb;
 
 class DocsCommandTest extends TestCaseNoDb
 {

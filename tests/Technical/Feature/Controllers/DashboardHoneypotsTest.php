@@ -8,7 +8,7 @@ use App\Models\HoneypotEvent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 
 class DashboardHoneypotsTest extends TestCaseWithDb
 {

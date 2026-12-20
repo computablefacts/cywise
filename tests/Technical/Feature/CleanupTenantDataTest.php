@@ -19,7 +19,7 @@ use App\Models\YnhServer;
 use App\Notifications\Notification;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Illuminate\Support\Str;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 use Wave\Plan;
 use Wave\Subscription;
 

@@ -10,7 +10,7 @@ use App\Notifications\Notification;
 use App\Notifications\PerformaRequestedNotification;
 use App\Services\MessagingService;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 
 class NotificationTest extends TestCaseWithDb
 {

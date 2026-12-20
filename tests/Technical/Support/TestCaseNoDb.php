@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests;
+namespace Tests\Technical\Support;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 

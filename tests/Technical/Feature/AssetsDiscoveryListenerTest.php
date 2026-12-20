@@ -9,7 +9,7 @@ use App\Listeners\AssetsDiscoveryListener;
 use App\Models\Asset;
 use App\Models\User;
 
-class AssetsDiscoveryListenerTest extends \Tests\TestCaseWithDb
+class AssetsDiscoveryListenerTest extends \Tests\Technical\Support\TestCaseWithDb
 {
     public function test_it_inherits_auto_monitor_subdomains_from_parent_when_false()
     {

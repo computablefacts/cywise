@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__.'/Technical/Helpers/AssetsProcedureHelpers.php';
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -11,19 +13,19 @@
 |
 */
 
-pest()->extend(Tests\TestCaseWithDb::class)
+pest()->extend(Tests\Technical\Support\TestCaseWithDb::class)
     ->in('Technical/Feature');
 
-pest()->extend(Tests\TestCaseWithDb::class)
+pest()->extend(Tests\Technical\Support\TestCaseWithDb::class)
     ->in('Technical/Unit/Factories');
 
-pest()->extend(Tests\TestCaseWithDb::class)
+pest()->extend(Tests\Technical\Support\TestCaseWithDb::class)
     ->in('Technical/Unit/Procedures');
 
-pest()->extend(Tests\TestCaseWithDbAndSeeders::class)
+pest()->extend(Tests\Technical\Support\TestCaseWithDbAndSeeders::class)
     ->in('Technical/Unit/WithDb');
 
-pest()->extend(Tests\TestCaseNoDb::class)
+pest()->extend(Tests\Technical\Support\TestCaseNoDb::class)
     ->in('Technical/Unit/WithoutDb');
 
 /*

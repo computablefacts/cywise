@@ -16,7 +16,7 @@ use App\Models\YnhServer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Telescope\Telescope;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 
 class AssetsPerformanceTest extends TestCaseWithDb
 {

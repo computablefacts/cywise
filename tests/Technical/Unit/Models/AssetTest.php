@@ -5,7 +5,7 @@ use App\Models\Asset;
 use App\Models\Port;
 use App\Models\Scan;
 
-uses(Tests\TestCaseWithDb::class);
+uses(Tests\Technical\Support\TestCaseWithDb::class);
 
 test('isIpAddressMissing returns false if type is IP', function () {
     $ip = '1.2.3.4';

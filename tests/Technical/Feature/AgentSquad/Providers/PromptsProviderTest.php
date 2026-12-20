@@ -9,7 +9,7 @@ use App\Models\Prompt;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 
 final class PromptsProviderTest extends TestCaseWithDb
 {

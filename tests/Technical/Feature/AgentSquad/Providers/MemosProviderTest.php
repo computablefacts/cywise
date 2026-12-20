@@ -10,7 +10,7 @@ use App\Models\TimelineItem;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Tests\TestCaseWithDb;
+use Tests\Technical\Support\TestCaseWithDb;
 
 final class MemosProviderTest extends TestCaseWithDb
 {

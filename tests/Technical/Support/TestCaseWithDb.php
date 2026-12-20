@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests;
+namespace Tests\Technical\Support;
 
 use App\Models\Alert;
 use App\Models\Asset;
