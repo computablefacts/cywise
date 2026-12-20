@@ -12,19 +12,19 @@
 */
 
 pest()->extend(Tests\TestCaseWithDb::class)
-    ->in('Feature');
+    ->in('Technical/Feature');
 
 pest()->extend(Tests\TestCaseWithDb::class)
-    ->in('Unit/Factories');
+    ->in('Technical/Unit/Factories');
 
 pest()->extend(Tests\TestCaseWithDb::class)
-    ->in('Unit/Procedures');
+    ->in('Technical/Unit/Procedures');
 
 pest()->extend(Tests\TestCaseWithDbAndSeeders::class)
-    ->in('Unit/WithDb');
+    ->in('Technical/Unit/WithDb');
 
 pest()->extend(Tests\TestCaseNoDb::class)
-    ->in('Unit/WithoutDb');
+    ->in('Technical/Unit/WithoutDb');
 
 /*
 |--------------------------------------------------------------------------
