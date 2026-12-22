@@ -50,6 +50,16 @@ class TextAssistantTest extends TestCaseWithDb
         $this->assertStringContainsString('Hi Junie!', $result);
     }
 
+    public function test_text_assistant_returns_empty_text_on_provider_error()
+    {
+        Http::fake(['*' => Http::response(['error' => ['message' => 'Rate limited, retry later']], 429)]);
+
+        $assistant = TextAssistant::use()->withRawPrompt('Hello Junie');
+
+        $this->assertSame('', $assistant->text());
+        $this->assertEmpty($assistant->structured()->parsed);
+    }
+
     public function test_text_assistant_structured_returns_object()
     {
         Http::fake([

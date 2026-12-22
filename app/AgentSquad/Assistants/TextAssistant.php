@@ -143,17 +143,8 @@ class TextAssistant
                 return $response->json();
             }
 
+            // Never return the error message: callers would store it as an answer
             Log::error($response->body());
-
-            if (isset($response->json()['error']['message'])) {
-                return [
-                    'choices' => [[
-                        'message' => [
-                            'content' => $response->json()['error']['message'],
-                        ],
-                    ]]
-                ];
-            }
         } catch (\Exception $e) {
             Log::error($e->getMessage());
         }

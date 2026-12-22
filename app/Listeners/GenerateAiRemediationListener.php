@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\YnhOsquery;
 use App\Models\YnhServer;
 use App\Notifications\Notification;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -37,6 +38,8 @@ class GenerateAiRemediationListener extends AbstractListener
         if (!$scan || !$port || !$alert) {
             throw new \Exception("Invalid event! (scan={$event->scanId}, port={$event->portId}, alert={$event->alertId})");
         }
+
+        $this->actAsAssetOwner($port);
 
         Log::debug("Generating AI remediation for scan: ({$scan->ports_scan_id}, {$scan->vulns_scan_id}), alert: {$alert->title}");
         $start = microtime(true);
@@ -75,6 +78,21 @@ class GenerateAiRemediationListener extends AbstractListener
             $stop = microtime(true);
             Log::debug("Notifications sent to {$users->count()} users for scan: ({$scan->ports_scan_id}, {$scan->vulns_scan_id}), alert: {$alert->title}, time: " . ((int)ceil($stop - $start)) . " seconds");
         }
+    }
+
+    // Prompts belong to a user, and queue workers start without one or keep the user of the previous job
+    private function actAsAssetOwner(Port $port): void
+    {
+        Auth::forgetUser(); // otherwise the tenant scope may hide the asset
+
+        /** @var ?User $owner */
+        $owner = $port->scan->asset?->createdBy;
+
+        if (!$owner) {
+            throw new \Exception("The asset has no owner! (port={$port->id})");
+        }
+
+        $owner->actAs();
     }
 
     private function generateAiRemediation(Port $port, Alert $alert, string $mode = 'both'): array

@@ -49,4 +49,23 @@ class ChunkAssistantTranslationTest extends TestCaseWithDb
         $result2 = $assistant->translate($targetLang);
         $this->assertEquals($translatedText, $result2);
     }
+
+    public function test_it_retries_a_failed_translation()
+    {
+        Http::fake([
+            '*' => Http::sequence()
+                ->push(['error' => ['message' => 'Rate limited, retry later']], 429)
+                ->push(['choices' => [['message' => ['content' => 'Bonjour le monde']]]]),
+        ]);
+
+        $assistant = ChunkAssistant::use()
+            ->withChunk('Hello world')
+            ->withLang(LanguageEnum::ENGLISH);
+
+        // The provider fails: return the source text and store nothing
+        $this->assertSame('Hello world', $assistant->translate(LanguageEnum::FRENCH));
+        $this->assertDatabaseCount('translations', 0);
+
+        $this->assertSame('Bonjour le monde', $assistant->translate(LanguageEnum::FRENCH));
+    }
 }

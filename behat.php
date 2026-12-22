@@ -5,6 +5,7 @@ use Behat\Config\Extension;
 use Behat\Config\Profile;
 use Behat\Config\Suite;
 use Behat\PHPUnitAssertionsExtension\BehatPHPUnitAssertionsExtension;
+use Tests\Functional\Contexts\AiContext;
 use Tests\Functional\Contexts\AssetContext;
 use Tests\Functional\Contexts\CyberBuddyContext;
 use Tests\Functional\Contexts\DatabaseContext;
@@ -45,6 +46,7 @@ return (new Config())
                         ReportContext::class,
                         RpcContext::class,
                         MockContext::class,
+                        AiContext::class,
                         DatabaseContext::class,
                     )
             )
