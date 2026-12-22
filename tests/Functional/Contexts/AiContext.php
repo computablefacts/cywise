@@ -11,6 +11,7 @@ use App\Models\Scan;
 use App\Models\Translation;
 use App\Models\User;
 use Behat\Behat\Context\Context;
+use Behat\Step\DocString;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
@@ -38,6 +39,12 @@ final class AiContext implements Context
     public function answerWith(string $text): void
     {
         $this->fakeAi(200, ['choices' => [['message' => ['content' => $text]]]]);
+    }
+
+    #[Given('the AI service answers:')]
+    public function answerWithBlock(DocString $text): void
+    {
+        $this->answerWith($text->getContent());
     }
 
     #[Given('the AI service fails with :message')]

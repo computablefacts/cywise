@@ -14,6 +14,7 @@ use App\Models\YnhServer;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Technical\Support\TestCaseWithDb;
 
 class GenerateAiRemediationListenerTest extends TestCaseWithDb
@@ -91,6 +92,45 @@ class GenerateAiRemediationListenerTest extends TestCaseWithDb
     public function test_it_ignores_the_user_left_by_the_previous_job(): void
     {
         $this->assertOwnerPromptIsUsed(fn () => tenant2User()->actAs());
+    }
+
+    #[DataProvider('scriptAnswers')]
+    public function test_it_stores_the_script_apart_from_the_recipe(string $answer, ?string $script): void
+    {
+        tenant1User()->actAs();
+
+        $asset = Asset::factory()->monitored()->create();
+        $scan = Scan::factory()->for($asset)->create();
+        $port = Port::factory()->for($scan)->create(['product' => 'nginx']);
+        $alert = Alert::factory()->create([
+            'port_id' => $port->id,
+            'type' => 'generic_alert',
+            'level' => 'Low',
+        ]);
+
+        Http::fake(['*' => Http::sequence()
+            ->push(['choices' => [['message' => ['content' => 'Recipe']]]])
+            ->push(['choices' => [['message' => ['content' => $answer]]]])]);
+
+        (new GenerateAiRemediationListener())->handle(new GenerateAiRemediation($scan, $port, $alert));
+
+        $alert->refresh();
+
+        $this->assertSame('Recipe', $alert->ai_remediation);
+        $this->assertSame($script, $alert->ai_remediation_script);
+    }
+
+    public static function scriptAnswers(): array
+    {
+        $script = "#!/bin/bash\necho done";
+
+        return [
+            'raw script' => [$script, $script],
+            'script in a code block' => ["```bash\n{$script}\n```", $script],
+            'script with an inner code block' => ["{$script}\n```\ncode\n```\nexit", "{$script}\n```\ncode\n```\nexit"],
+            'no script' => ['<NO_SCRIPT>', null],
+            'no answer' => ['', null],
+        ];
     }
 
     private function assertOwnerPromptIsUsed(callable $setWorkerUser): void

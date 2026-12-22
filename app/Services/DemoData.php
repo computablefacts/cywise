@@ -151,7 +151,8 @@ class DemoData
                 'cve_id' => $cve,
                 'vulnerability' => $vuln,
                 'remediation' => $fix,
-                'ai_remediation' => $hasScript ? '#!/bin/bash' . PHP_EOL . '# demo' : null,
+                'ai_remediation' => $hasScript ? $fix : null,
+                'ai_remediation_script' => $hasScript ? '#!/bin/bash' . PHP_EOL . '# demo' : null,
                 'created_at' => $updatedAt, 'updated_at' => $updatedAt,
             ]);
             $this->cacheFr($title);

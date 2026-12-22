@@ -23,6 +23,7 @@ use Illuminate\Support\Str;
  * @property ?string title
  * @property ?string vulnerability
  * @property ?string ai_remediation
+ * @property ?string ai_remediation_script
  * @property ?string remediation
  * @property bool false_positive
  * @property ?string cve_id
@@ -42,6 +43,7 @@ class Alert extends Model
         'vulnerability',
         'remediation',
         'ai_remediation',
+        'ai_remediation_script',
         'false_positive',
         'level',
         'uid',
@@ -60,7 +62,8 @@ class Alert extends Model
     ];
 
     protected $hidden = [
-        'ai_remediation'
+        'ai_remediation',
+        'ai_remediation_script',
     ];
 
     public static function forAssets(?Collection $assets = null): Builder
@@ -160,48 +163,5 @@ class Alert extends Model
     public function isUnverified(): bool
     {
         return !$this->false_positive && $this->level === 'High (unverified)';
-    }
-
-    /**
-     * Get the remediation text before the bash script section.
-     * @deprecated Fix code in `EndVulnsScanListener.php`
-     */
-    public function remediationText(): string
-    {
-        $content = $this->ai_remediation ?? '';
-        $marker = '/Script de remédiation \(BASH\)/iu';
-
-        if (preg_match($marker, $content)) {
-            $content = trim(preg_split($marker, $content)[0]);
-        }
-        if (Str::contains($content, '#')) {
-            $parts = explode('#', $content, 2);
-            $content = '#' . $parts[1];
-        }
-        return Str::trim($content);
-    }
-
-    /**
-     * Extract the bash script from the remediation content.
-     * @deprecated Fix code in `EndVulnsScanListener.php`
-     */
-    public function remediationScript(): ?string
-    {
-        $content = $this->ai_remediation ?? '';
-        $marker = '/Script de remédiation \(BASH\)/iu';
-
-        if (!preg_match($marker, $content)) {
-            return null;
-        }
-
-        $afterMarker = preg_split($marker, $content)[1];
-
-        if (preg_match('/```bash\n(.*?)\n```/s', $afterMarker, $matches)) {
-            return $matches[1];
-        }
-        if (preg_match('/```\n(.*?)\n```/s', $afterMarker, $matches)) {
-            return $matches[1];
-        }
-        return null;
     }
 }

@@ -69,3 +69,18 @@ Feature: Reports
       """
     And the RPC response value "result.report" contains "/files/download/remediation-report-"
     And the RPC response value "result.report" ends with ".docx"
+
+  Scenario: Creates a remediation report without the script
+    Given I am signed in as a tenant 1 user
+    And the files S3 storage is fake
+    And a monitored asset has an alert with the recipe "Update nginx to the latest version" and the script:
+      """
+      #!/bin/bash
+      echo "done"
+      """
+    When I call the RPC procedure "reporting@create" with:
+      | report   | remediation |
+      | alert_id | {{alert_id}} |
+    Then the RPC call succeeds
+    And the remediation report contains "Update nginx to the latest version"
+    And the remediation report does not contain "/bin/bash"

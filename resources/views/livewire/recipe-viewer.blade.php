@@ -12,7 +12,7 @@ new class extends Component {
   {
     $alert = \App\Models\Alert::find($this->id);
     if ($alert && $alert->asset()) {
-      return (new Parsedown)->text($alert->remediationText() ?: __('There is no remediation information available for this alert.'));
+      return (new Parsedown)->text($alert->ai_remediation ?: __('There is no remediation information available for this alert.'));
     }
     return (new Parsedown)->text(__('There is no remediation information available for this alert.'));
   }
@@ -22,7 +22,7 @@ new class extends Component {
   {
     $alert = \App\Models\Alert::find($this->id);
     if ($alert && $alert->asset()) {
-      return $alert->remediationScript();
+      return $alert->ai_remediation_script;
     }
     return null;
   }

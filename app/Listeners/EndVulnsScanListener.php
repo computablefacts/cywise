@@ -189,6 +189,7 @@ class EndVulnsScanListener extends AbstractListener
                         'vulnerability' => $vulnerability,
                         'remediation' => $remediation,
                         'ai_remediation' => null,
+                        'ai_remediation_script' => null,
                         'false_positive' => false,
                         'level' => $level,
                         'uid' => $uid,
