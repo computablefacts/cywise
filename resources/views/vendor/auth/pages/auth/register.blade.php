@@ -8,6 +8,7 @@
  */
 
 use App\Models\Invitation;
+use App\Models\User;
 use Devdojo\Auth\Traits\HasConfigs;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
@@ -47,7 +48,7 @@ new class extends Component {
 
         $nameValidationRules = [];
         if (config('devdojo.auth.settings.registration_include_name_field')) {
-            $nameValidationRules = ['name' => 'required'];
+            $nameValidationRules = ['name' => 'required|max:' . User::NAME_MAX_LENGTH];
         }
 
         $passwordValidationRules = ['password' => 'required|min:8'];

@@ -43,6 +43,12 @@ class User extends WaveUser
 {
     use HasFactory, HasApiTokens, Notifiable, HasProfileKeyValues, SoftDeletes;
 
+    // Size of the `name` column
+    public const int NAME_MAX_LENGTH = 191;
+
+    // Leaves room for a numeric suffix in the `username` column
+    private const int USERNAME_BASE_MAX_LENGTH = 180;
+
     public $guard_name = 'web';
 
     /**
@@ -122,13 +128,7 @@ class User extends WaveUser
             // Check if the username attribute is empty
             if (empty($user->username)) {
                 // Use the name to generate a slugified username
-                $username = Str::slug($user->name, '');
-                $i = 1;
-                while (self::where('username', $username)->exists()) {
-                    $username = Str::slug($user->name, '') . $i;
-                    $i++;
-                }
-                $user->username = $username;
+                $user->username = self::freeUsername(Str::slug($user->name, ''));
             }
         });
 
@@ -179,9 +179,7 @@ class User extends WaveUser
 
             MailCoach::updateSubscribers($email, $name);
 
-            $username = $username ?? Str::before($email, '@');
-            /** @var int $count */
-            $count = User::where('username', $username)->count();
+            $username = self::freeUsername($username ?? Str::before($email, '@'));
 
             if (!$tenant_id) {
                 /** @var Tenant $tenant */
@@ -192,7 +190,7 @@ class User extends WaveUser
             $user = User::create([
                 'name' => empty($name) ? Str::before($email, '@') : $name,
                 'email' => $email,
-                'username' => $count === 0 ? $username : ($username . $count),
+                'username' => $username,
                 'password' => Hash::make(empty($password) ? Str::random(64) : $password),
                 'verified' => 1,
                 'tenant_id' => $tenant_id ?? $tenant->id,
@@ -200,6 +198,20 @@ class User extends WaveUser
             ]);
         }
         return $user;
+    }
+
+    private static function freeUsername(string $base): string
+    {
+        $base = Str::substr($base, 0, self::USERNAME_BASE_MAX_LENGTH);
+        $username = $base;
+        $i = 1;
+
+        // Include deleted users: the unique index of the database also counts them
+        while (self::withTrashed()->where('username', $username)->exists()) {
+            $username = $base . $i;
+            $i++;
+        }
+        return $username;
     }
 
     /**

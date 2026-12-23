@@ -18,6 +18,7 @@ use Tests\Functional\Contexts\OsqueryContext;
 use Tests\Functional\Contexts\OssecContext;
 use Tests\Functional\Contexts\PageContext;
 use Tests\Functional\Contexts\RecipeContext;
+use Tests\Functional\Contexts\RegistrationContext;
 use Tests\Functional\Contexts\RemoteActionContext;
 use Tests\Functional\Contexts\ReportContext;
 use Tests\Functional\Contexts\RpcContext;
@@ -44,6 +45,7 @@ return (new Config())
                         OssecContext::class,
                         PageContext::class,
                         RecipeContext::class,
+                        RegistrationContext::class,
                         RemoteActionContext::class,
                         ReportContext::class,
                         RpcContext::class,
