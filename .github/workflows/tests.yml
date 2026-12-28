@@ -36,6 +36,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: mbstring, json, sqlite3
           tools: composer:v2
+          coverage: none
         env:
           update: true # Update to the latest patch of PHP versions.
       - name: Lock Laravel Version
