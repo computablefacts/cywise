@@ -163,7 +163,7 @@ final class PageContext implements Context
     #[Then('the response status is :status')]
     public function assertStatus(string $status): void
     {
-        Assert::assertSame((int) $status, $this->status);
+        Assert::assertSame((int) $status, $this->status, substr($this->content, 0, 4000));
     }
 
     #[Then('the response contains :text')]
