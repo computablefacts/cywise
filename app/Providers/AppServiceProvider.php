@@ -171,6 +171,7 @@ class AppServiceProvider extends ServiceProvider
         $themePath = resource_path('themes/cywise');
 
         $this->loadViewsFrom($themePath, 'theme');
+        Blade::anonymousComponentPath($themePath . '/components/elements');
         Blade::anonymousComponentPath($themePath . '/components');
         Folio::path($themePath . '/pages');
     }
