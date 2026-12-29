@@ -55,6 +55,8 @@ final class LaravelContext implements Context
 
         self::$app = $app;
 
+        Storage::fake('images-s3');
+
         require_once dirname(__DIR__, 2).'/AsUsersHelpers.php';
 
         self::ensureDatabaseIsSeeded();

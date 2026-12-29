@@ -8,6 +8,7 @@ use Behat\PHPUnitAssertionsExtension\BehatPHPUnitAssertionsExtension;
 use Tests\Functional\Contexts\AiContext;
 use Tests\Functional\Contexts\AssetContext;
 use Tests\Functional\Contexts\CyberBuddyContext;
+use Tests\Functional\Contexts\DashboardContext;
 use Tests\Functional\Contexts\DatabaseContext;
 use Tests\Functional\Contexts\EventContext;
 use Tests\Functional\Contexts\FileContext;
@@ -41,6 +42,7 @@ return (new Config())
                         FileContext::class,
                         LeakContext::class,
                         CyberBuddyContext::class,
+                        DashboardContext::class,
                         OsqueryContext::class,
                         OssecContext::class,
                         PageContext::class,

@@ -186,6 +186,15 @@ final class PageContext implements Context
         Assert::assertSame(strtolower($type), strtolower((string) $contentType));
     }
 
+    #[Then('the response contains a link to :path')]
+    public function assertContainsLinkTo(string $path): void
+    {
+        $path = (string) Variables::resolve($path);
+        $pattern = '/href="[^"]*'.preg_quote($path, '/').'[^"]*"/';
+
+        Assert::assertMatchesRegularExpression($pattern, $this->content);
+    }
+
     #[Then('the response contains the texts in order:')]
     public function assertContainsInOrder(DataTable $values): void
     {

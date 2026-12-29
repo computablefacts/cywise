@@ -50,6 +50,7 @@ final class EventContext implements Context
         $event = YnhOsquery::factory()->create([
             'ynh_server_id' => Variables::get('osquery_server_id'),
             'ynh_osquery_rule_id' => $rule->id,
+            'name' => 'dismissed_event',
             'calendar_time' => Carbon::now(),
             'dismissed' => true,
         ]);

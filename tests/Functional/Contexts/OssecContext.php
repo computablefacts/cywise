@@ -68,7 +68,7 @@ final class OssecContext implements Context
             'requirements' => [],
         ]);
 
-        YnhOssecCheck::create([
+        $check = YnhOssecCheck::create([
             'ynh_ossec_policy_id' => $policy->id,
             'uid' => (int) $uid,
             'title' => "Check {$uid}",
@@ -91,6 +91,9 @@ final class OssecContext implements Context
             ],
             'rule' => "[Check owner and permissions for /etc/passwd] [all] []\nf:/etc/passwd;",
         ]);
+
+        Variables::set('last_ossec_check_id', $check->id);
+        Variables::set('last_ossec_policy_uid', $policyUid);
     }
 
     #[Given('the OSSEC result rule exists')]

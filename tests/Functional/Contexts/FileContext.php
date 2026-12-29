@@ -73,7 +73,7 @@ final class FileContext implements Context
     {
         $collection = Collection::findOrFail(Variables::get('collection_id'));
 
-        File::factory()
+        $file = File::factory()
             ->forCollection($collection)
             ->create([
                 'name_normalized' => $name,
@@ -81,6 +81,8 @@ final class FileContext implements Context
                 'size' => (int) $size,
                 'created_by' => Auth::id(),
             ]);
+
+        Variables::set('file_id', $file->id);
     }
 
     #[Given('the collection has a file')]
