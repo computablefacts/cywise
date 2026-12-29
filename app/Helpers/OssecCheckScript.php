@@ -17,7 +17,7 @@ class OssecCheckScript
     const string OS_UBUNTU = 'ubuntu';
     const string OS_CENTOS = 'centos';
 
-    public static function hasScript(YnhOssecCheck|Collection $check, string $os = null): bool
+    public static function hasScript(YnhOssecCheck|Collection $check, ?string $os = null): bool
     {
         if ($check instanceof YnhOssecCheck) {
             return self::hasScriptCheck($check, $os);
@@ -25,7 +25,7 @@ class OssecCheckScript
         return self::hasScriptCollection($check, $os);
     }
 
-    private static function hasScriptCheck(YnhOssecCheck $check, string $os = null): bool
+    private static function hasScriptCheck(YnhOssecCheck $check, ?string $os = null): bool
     {
         if (is_null($os)) {
             return $check->policy->isWindows() && OssecCheckScript::WINDOWS_IS_SUPPORTED
@@ -42,7 +42,7 @@ class OssecCheckScript
         };
     }
 
-    private static function hasScriptCollection(Collection $checks, string $os = null): bool
+    private static function hasScriptCollection(Collection $checks, ?string $os = null): bool
     {
         return $checks->reduce(function (bool $result, YnhOssecCheck $check) use ($os) {
             return $result || self::hasScriptCheck($check, $os);
