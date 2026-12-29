@@ -87,6 +87,7 @@ jobs:
       - name: Run Functional Tests
         run: php vendor/bin/behat
         env:
+          APP_DEBUG: 'true'
           DROP_SCAN_EVENTS_AFTER_X_MINUTES: 0.5
           DROP_DISCOVERY_EVENTS_AFTER_X_MINUTES: 0.5
           DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
