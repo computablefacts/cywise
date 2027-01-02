@@ -108,8 +108,8 @@ class TimelineItem extends Model
     {
         TimelineItem::fetchAlerts($ownedBy, null, null, 0, [
             [['asset_name', '=', $asset]],
-        ])->each(function (TimelineItem $item) {
-            DB::transaction(function () use ($item) {
+        ])->each(function (TimelineItem $item): void {
+            DB::transaction(function () use ($item): void {
                 $item->facts()->delete();
                 $item->delete();
             });
@@ -176,12 +176,12 @@ class TimelineItem extends Model
 
             /** @var array $ors */
             foreach ($ands as $ors) {
-                $query->where(function ($query) use ($ors, &$id) {
+                $query->where(function ($query) use ($ors, &$id): void {
                     /** @var array $or */
                     foreach ($ors as $or) {
                         $id++;
                         [$attribute, $operator, $value] = $or;
-                        $query->orWhere(function ($query) use ($attribute, $operator, $value, $id) {
+                        $query->orWhere(function ($query) use ($attribute, $operator, $value, $id): void {
                             $query->where("tf{$id}.attribute", $attribute);
                             if (is_string($value)) {
                                 $query->where("tf{$id}.type", TimelineFact::TYPE_STRING);
@@ -224,11 +224,11 @@ class TimelineItem extends Model
             ->when($ands, function ($query) use ($ands) {
                 /** @var array $ors */
                 foreach ($ands as $ors) {
-                    $query->where(function ($query) use ($ors) {
+                    $query->where(function ($query) use ($ors): void {
                         /** @var array $or */
                         foreach ($ors as $or) {
                             [$attribute, $operator, $value] = $or;
-                            $query->orWhere(function ($query) use ($attribute, $operator, $value) {
+                            $query->orWhere(function ($query) use ($attribute, $operator, $value): void {
                                 $query->where('attribute', $attribute);
                                 if (is_string($value)) {
                                     $query->where('type', TimelineFact::TYPE_STRING);
@@ -327,12 +327,12 @@ class TimelineItem extends Model
 
     public function removeAttribute(string $attribute, ?int $ownedBy = null): void
     {
-        DB::transaction(function () use ($attribute, $ownedBy) {
+        DB::transaction(function () use ($attribute, $ownedBy): void {
             $this->facts()
                 ->where('owned_by', $ownedBy ?? $this->owned_by)
                 ->where('attribute', $attribute)
                 ->get()
-                ->each(function (TimelineFact $fact) {
+                ->each(function (TimelineFact $fact): void {
                     if ($fact->items()->count() > 1) {
                         $this->facts()->detach($fact->id);
                     } else {

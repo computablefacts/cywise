@@ -68,13 +68,13 @@ Route::post('/contact', function (\Illuminate\Http\Request $request) {
 })->middleware(['throttle:20,1']);
 
 // Posts Example API Route
-Route::group(['middleware' => 'auth:api'], function () {
+Route::group(['middleware' => 'auth:api'], function (): void {
     Route::get('/posts', '\App\Http\Controllers\Api\ApiController@posts');
 });
 
 Route::group([
     'prefix' => 'public',
-], function () {
+], function (): void {
     Route::post('honeypots/{dns}', function (string $dns, \Illuminate\Http\Request $request) {
 
         if (!$request->hasFile('data')) {
@@ -178,10 +178,10 @@ Route::middleware('auth:api')->get('/v2/public/whoami', fn(Request $request) => 
 
 Route::middleware('auth:api')->post('/tables/tsv/upload', [TablesUploadController::class, 'upload']);
 
-Route::group(['prefix' => 'v2', 'as' => 'v2.'], function () {
+Route::group(['prefix' => 'v2', 'as' => 'v2.'], function (): void {
 
     /** PUBLIC ENDPOINTS */
-    Route::group(['prefix' => 'public', 'as' => 'public.'], function () {
+    Route::group(['prefix' => 'public', 'as' => 'public.'], function (): void {
 
         Route::get('/docs', function (Request $request) {
             if (Storage::disk('public')->exists('docs/docs.public.html')) {
@@ -203,7 +203,7 @@ Route::group(['prefix' => 'v2', 'as' => 'v2.'], function () {
     });
 
     /** PRIVATE ENDPOINTS */
-    Route::group(['prefix' => 'private', 'as' => 'private.'], function () {
+    Route::group(['prefix' => 'private', 'as' => 'private.'], function (): void {
 
         Route::get('/whoami', fn(Request $request) => Auth::user())->name('whoami')
             ->middleware([\App\Http\Middleware\Authenticate::class]);

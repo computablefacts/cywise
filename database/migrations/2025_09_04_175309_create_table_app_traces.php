@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('app_traces', function (Blueprint $table) {
+        Schema::create('app_traces', function (Blueprint $table): void {
 
             $table->bigIncrements('id');
             $table->timestamps();

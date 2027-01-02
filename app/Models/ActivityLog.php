@@ -53,7 +53,7 @@ class ActivityLog extends Model
 
         // If queueing is enabled, dispatch to queue
         if (config('activity.queue', false)) {
-            dispatch(function () use ($data) {
+            dispatch(function () use ($data): void {
                 static::create($data);
             })->onConnection(config('activity.queue_connection', 'sync'));
 

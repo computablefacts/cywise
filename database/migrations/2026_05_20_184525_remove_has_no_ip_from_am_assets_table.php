@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('am_assets', function (Blueprint $table) {
+        Schema::table('am_assets', function (Blueprint $table): void {
             $table->dropColumn('has_no_ip');
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('am_assets', function (Blueprint $table) {
+        Schema::table('am_assets', function (Blueprint $table): void {
             $table->boolean('has_no_ip')->default(false)->after('is_monitored');
         });
     }

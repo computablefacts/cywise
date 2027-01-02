@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('saml2_tenants', function (Blueprint $table) {
+        Schema::create('saml2_tenants', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->unsignedBigInteger('tenant_id')->nullable()->index('saml2_tenants_tenant_id_foreign');

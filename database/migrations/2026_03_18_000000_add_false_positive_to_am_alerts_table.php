@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('am_alerts', function (Blueprint $table) {
+        Schema::table('am_alerts', function (Blueprint $table): void {
             $table->boolean('false_positive')->default(false)->after('ai_remediation')->index();
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('am_alerts', function (Blueprint $table) {
+        Schema::table('am_alerts', function (Blueprint $table): void {
             $table->dropColumn('false_positive');
         });
     }

@@ -39,7 +39,7 @@ class TriggerScan implements ShouldQueue
         Asset::whereNull('next_scan_id')
             ->where('is_monitored', true)
             ->whereNull('ynh_trial_id')
-            ->whereNotExists(function ($query) {
+            ->whereNotExists(function ($query): void {
                 $query->select('dns')
                     ->from('am_honeypots')
                     ->whereRaw('am_assets.asset = am_honeypots.dns');
@@ -51,7 +51,7 @@ class TriggerScan implements ShouldQueue
                     ->whereNull('am_assets.next_scan_id')
                     ->where('am_assets.is_monitored', true)
                     ->where('ynh_trials.completed', false)
-                    ->whereNotExists(function ($query) {
+                    ->whereNotExists(function ($query): void {
                         $query->select('dns')
                             ->from('am_honeypots')
                             ->whereRaw('am_assets.asset = am_honeypots.dns');
@@ -62,7 +62,7 @@ class TriggerScan implements ShouldQueue
                 $scans = $asset->scanCompleted();
                 return $scans->isEmpty() || $scans->sortBy('vulns_scan_ends_at')->last()?->vulns_scan_ends_at <= $minDate;
             })
-            ->each(function (Asset $asset) {
+            ->each(function (Asset $asset): void {
                 Log::debug("Starting scan of asset {$asset->asset} ({$asset->id})...");
                 (new BeginPortsScanListener())->handle(new BeginPortsScan($asset));
                 Log::debug("Scan of asset {$asset->asset} ({$asset->id}) started.");

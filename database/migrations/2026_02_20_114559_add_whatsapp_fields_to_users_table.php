@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             if (!Schema::hasColumn('users', 'whatsapp_access_token')) {
                 $table->string('whatsapp_access_token', 255)->nullable()->after('telegram_webhook_secret');
             }
@@ -22,7 +22,7 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             if (Schema::hasColumn('users', 'whatsapp_webhook_secret')) {
                 $table->dropUnique(['whatsapp_webhook_secret']);
                 $table->dropColumn('whatsapp_webhook_secret');

@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Pest\Laravel;
 
 
-it('returns an empty collection when no groups are provided', function () {
+it('returns an empty collection when no groups are provided', function (): void {
     $controller = new SharesController();
     $procedureMock = $this->createMock(AssetsProcedure::class);
 
@@ -18,7 +18,7 @@ it('returns an empty collection when no groups are provided', function () {
     expect($result)->toBeInstanceOf(Collection::class)->and($result->isEmpty())->toBeTrue();
 });
 
-it('handles missing created_by_email gracefully', function () {
+it('handles missing created_by_email gracefully', function (): void {
     $controller = new SharesController();
     $procedureMock = $this->createMock(AssetsProcedure::class);
     $groups = [
@@ -29,7 +29,7 @@ it('handles missing created_by_email gracefully', function () {
     expect($result[0]['target'])->toEqual(__('Unknown'));
 });
 
-it('groups shares by hash and returns correct data', function () {
+it('groups shares by hash and returns correct data', function (): void {
     $controller = new SharesController();
     $procedureMock = $this->createMock(AssetsProcedure::class);
     $procedureMock->method('assetsInGroup')->willReturn(['assets' => [1, 2]]);
@@ -57,7 +57,7 @@ it('groups shares by hash and returns correct data', function () {
     expect($result[1]['target'])->toEqual('user2@tenant1.com');
 });
 
-it('avoid assets duplication in assets count', function () {
+it('avoid assets duplication in assets count', function (): void {
     $controller = new SharesController();
     $procedureMock = $this->createMock(AssetsProcedure::class);
     $procedureMock->method('assetsInGroup')->willReturn(['assets' => [123]]);

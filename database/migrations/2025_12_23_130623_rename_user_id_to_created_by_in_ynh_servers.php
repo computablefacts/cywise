@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('ynh_servers', function (Blueprint $table) {
+        Schema::table('ynh_servers', function (Blueprint $table): void {
             // Requires doctrine/dbal for renameColumn in some Laravel versions
             if (Schema::hasColumn('ynh_servers', 'user_id')) {
                 $table->renameColumn('user_id', 'created_by');
@@ -24,7 +24,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('ynh_servers', function (Blueprint $table) {
+        Schema::table('ynh_servers', function (Blueprint $table): void {
             if (Schema::hasColumn('ynh_servers', 'created_by')) {
                 $table->renameColumn('created_by', 'user_id');
             }

@@ -8,14 +8,14 @@ return new class extends Migration {
 
     public function up(): void
     {
-        Schema::table('cb_remote_actions', function (Blueprint $table) {
+        Schema::table('cb_remote_actions', function (Blueprint $table): void {
             $table->json('headers')->default('[]');
         });
     }
 
     public function down(): void
     {
-        Schema::table('cb_remote_actions', function (Blueprint $table) {
+        Schema::table('cb_remote_actions', function (Blueprint $table): void {
             $table->dropColumn('headers');
         });
     }

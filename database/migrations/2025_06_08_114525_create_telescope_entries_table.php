@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('telescope_entries', function (Blueprint $table) {
+        Schema::create('telescope_entries', function (Blueprint $table): void {
             $table->bigIncrements('sequence');
             $table->char('uuid', 36)->unique();
             $table->char('batch_id', 36)->index();

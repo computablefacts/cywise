@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('ynh_permissions', function (Blueprint $table) {
+        Schema::create('ynh_permissions', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->string('name');
             $table->unsignedBigInteger('ynh_user_id')->index('ynh_permissions_ynh_user_id_foreign');

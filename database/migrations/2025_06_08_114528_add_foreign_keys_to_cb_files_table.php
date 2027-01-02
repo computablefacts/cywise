@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('cb_files', function (Blueprint $table) {
+        Schema::table('cb_files', function (Blueprint $table): void {
             $table->foreign(['collection_id'])->references(['id'])->on('cb_collections')->onUpdate('restrict')->onDelete('cascade');
             $table->foreign(['created_by'])->references(['id'])->on('users')->onUpdate('restrict')->onDelete('cascade');
         });
@@ -22,7 +22,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('cb_files', function (Blueprint $table) {
+        Schema::table('cb_files', function (Blueprint $table): void {
             $table->dropForeign('cb_files_collection_id_foreign');
             $table->dropForeign('cb_files_created_by_foreign');
         });

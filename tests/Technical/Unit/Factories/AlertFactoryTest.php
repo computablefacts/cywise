@@ -3,7 +3,7 @@
 use App\Models\Alert;
 use App\Models\Port;
 
-it('creates an alert with default attributes', function () {
+it('creates an alert with default attributes', function (): void {
     $alert = Alert::factory()->create();
 
     expect($alert)->toBeInstanceOf(Alert::class)
@@ -14,25 +14,25 @@ it('creates an alert with default attributes', function () {
         ->and($alert->remediation)->not->toBeNull();
 });
 
-it('creates an alert with level High', function () {
+it('creates an alert with level High', function (): void {
     $alert = Alert::factory()->levelHigh()->create();
 
     expect($alert->level)->toBe('High');
 });
 
-it('creates an alert with level Medium', function () {
+it('creates an alert with level Medium', function (): void {
     $alert = Alert::factory()->levelMedium()->create();
 
     expect($alert->level)->toBe('Medium');
 });
 
-it('creates an alert with level Low', function () {
+it('creates an alert with level Low', function (): void {
     $alert = Alert::factory()->levelLow()->create();
 
     expect($alert->level)->toBe('Low');
 });
 
-it('creates an alert associated with a port', function () {
+it('creates an alert associated with a port', function (): void {
     asTenant1User();
     $port = Port::factory()->create();
     $alert = Alert::factory()->create(['port_id' => $port->id]);
@@ -41,14 +41,14 @@ it('creates an alert associated with a port', function () {
         ->and($alert->port)->toBeInstanceOf(Port::class);
 });
 
-it('creates multiple alerts', function () {
+it('creates multiple alerts', function (): void {
     $alerts = Alert::factory()->count(5)->create();
 
     expect($alerts)->toHaveCount(5)
         ->each->toBeInstanceOf(Alert::class);
 });
 
-it('creates alerts with different levels', function () {
+it('creates alerts with different levels', function (): void {
     $highAlert = Alert::factory()->levelHigh()->create();
     $mediumAlert = Alert::factory()->levelMedium()->create();
     $lowAlert = Alert::factory()->levelLow()->create();
@@ -58,13 +58,13 @@ it('creates alerts with different levels', function () {
         ->and($lowAlert->level)->toBe('Low');
 });
 
-it('creates alert with a monitored asset', function () {
+it('creates alert with a monitored asset', function (): void {
     $alert = Alert::factory()->assetMonitored()->create();
 
     expect($alert->asset()->is_monitored)->toBeTrue();
 });
 
-it('creates alert with an unmonitored asset', function () {
+it('creates alert with an unmonitored asset', function (): void {
     $alert = Alert::factory()->assetUnmonitored()->create();
 
     expect($alert->asset()->is_monitored)->toBeFalse();

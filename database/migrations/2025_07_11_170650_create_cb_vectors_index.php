@@ -15,7 +15,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('cb_vectors', function (Blueprint $table) {
+        Schema::table('cb_vectors', function (Blueprint $table): void {
             if (Vector::isSupportedByMariaDb()) {
                 DB::statement('alter table `cb_vectors` add vector index `cb_vectors_embedding_index`(`embedding`)');
             }
@@ -29,7 +29,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('cb_vectors', function (Blueprint $table) {
+        Schema::table('cb_vectors', function (Blueprint $table): void {
             if (Vector::isSupportedByMariaDb()) {
                 $table->dropIndex('cb_vectors_embedding_index');
             }

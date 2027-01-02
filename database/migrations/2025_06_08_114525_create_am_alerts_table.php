@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('am_alerts', function (Blueprint $table) {
+        Schema::create('am_alerts', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->unsignedBigInteger('port_id')->index('am_alerts_port_id_foreign');

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 // Use Pest syntax as the helpers seem to expect it
 uses(\Tests\Technical\Support\TestCaseWithDb::class);
 
-test('it does not perform n plus 1 queries for shares', function () {
+test('it does not perform n plus 1 queries for shares', function (): void {
     // 1. Create a user to share with
     asTenant2User();
     $targetUser = tenant2User();

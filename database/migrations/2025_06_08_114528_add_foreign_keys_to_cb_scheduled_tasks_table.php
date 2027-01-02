@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('cb_scheduled_tasks', function (Blueprint $table) {
+        Schema::table('cb_scheduled_tasks', function (Blueprint $table): void {
             $table->foreign(['created_by'])->references(['id'])->on('users')->onUpdate('restrict')->onDelete('cascade');
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('cb_scheduled_tasks', function (Blueprint $table) {
+        Schema::table('cb_scheduled_tasks', function (Blueprint $table): void {
             $table->dropForeign('cb_scheduled_tasks_created_by_foreign');
         });
     }

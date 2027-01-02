@@ -41,7 +41,7 @@ class RunScheduledTasks implements ShouldQueue
 
         Log::debug("[RunScheduledTasks] Executing {$tasks->count()} tasks...");
 
-        $tasks->each(function (ScheduledTask $task) {
+        $tasks->each(function (ScheduledTask $task): void {
             try {
 
                 Log::debug("[RunScheduledTasks] Executing task {$task->id}...");

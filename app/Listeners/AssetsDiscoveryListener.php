@@ -38,7 +38,7 @@ class AssetsDiscoveryListener extends AbstractListener
             if (!empty($response['subdomains'])) {
 
                 $assets = collect($response['subdomains'])->filter(fn(?string $domain) => !empty($domain));
-                $assets->each(function (string $domain) use ($user, $tld) {
+                $assets->each(function (string $domain) use ($user, $tld): void {
 
                     // On cherche le parent le plus proche (le plus long) qui correspond au domaine ou un de ses parents.
                     // Exemple pour www2.example.com : parents possibles ["www2.example.com", "example.com"]

@@ -33,7 +33,7 @@ new class extends Component {
     if (!$script) {
       return;
     }
-    return response()->streamDownload(function () use ($script) {
+    return response()->streamDownload(function () use ($script): void {
       echo $script;
     }, 'remediation.sh');
   }

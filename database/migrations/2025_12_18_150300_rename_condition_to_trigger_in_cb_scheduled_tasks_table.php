@@ -11,7 +11,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('cb_scheduled_tasks', function (Blueprint $table) {
+        Schema::table('cb_scheduled_tasks', function (Blueprint $table): void {
             // Requires doctrine/dbal for renameColumn in some Laravel versions
             if (Schema::hasColumn('cb_scheduled_tasks', 'condition')) {
                 $table->renameColumn('condition', 'trigger');
@@ -24,7 +24,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('cb_scheduled_tasks', function (Blueprint $table) {
+        Schema::table('cb_scheduled_tasks', function (Blueprint $table): void {
             if (Schema::hasColumn('cb_scheduled_tasks', 'trigger')) {
                 $table->renameColumn('trigger', 'condition');
             }

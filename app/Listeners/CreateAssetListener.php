@@ -61,7 +61,7 @@ class CreateAssetListener extends AbstractListener
             ]);
             collect($tags)->map(fn(string $tag) => Str::lower($tag))
                 ->filter(fn(string $tag) => IsValidTag::test($tag))
-                ->each(function (string $tag) use ($azzet) {
+                ->each(function (string $tag) use ($azzet): void {
                     /** @var ?AssetTag $obj */
                     $obj = $azzet->tags()->where('tag', $tag)->first();
                     if (!$obj) {

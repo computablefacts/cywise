@@ -79,7 +79,7 @@ class FilesProcedure extends Procedure
             ->join('cb_collections', 'cb_collections.id', '=', 'cb_files.collection_id')
             ->where('cb_files.is_deleted', false)
             ->where('cb_collections.is_deleted', false)
-            ->where(function ($query) use ($user) {
+            ->where(function ($query) use ($user): void {
                 $query->where('cb_collections.name', "privcol{$user->id}")
                     ->orWhere('cb_collections.name', 'not like', "privcol%");
             })

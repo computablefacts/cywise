@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('tcb_stories', function (Blueprint $table) {
+        Schema::create('tcb_stories', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamp('created_at')->nullable();
             $table->timestamp('updated_at')->nullable()->index('ynh_the_cyber_brief_updated_at_index');

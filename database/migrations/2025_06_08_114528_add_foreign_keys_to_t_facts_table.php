@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('t_facts', function (Blueprint $table) {
+        Schema::table('t_facts', function (Blueprint $table): void {
             $table->foreign(['owned_by'])->references(['id'])->on('users')->onUpdate('restrict')->onDelete('cascade');
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('t_facts', function (Blueprint $table) {
+        Schema::table('t_facts', function (Blueprint $table): void {
             $table->dropForeign('t_facts_owned_by_foreign');
         });
     }

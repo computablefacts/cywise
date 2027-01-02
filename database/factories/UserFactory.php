@@ -41,7 +41,7 @@ class UserFactory extends Factory
             return [
                 'name' => $attributes['name'].' (Admin)',
             ];
-        })->afterCreating(function (User $user) {
+        })->afterCreating(function (User $user): void {
             $user->assignRole(Role::ADMIN);
         });
     }

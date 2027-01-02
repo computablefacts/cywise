@@ -111,7 +111,7 @@ class OsqueryRulesProcedure extends Procedure
         $user = $request->user();
 
         YnhOsqueryRule::where('id', $params['rule_id'])
-            ->where(function ($query) use ($user) {
+            ->where(function ($query) use ($user): void {
                 if (!$user->isCywiseAdmin()) {
                     $query->whereIn('created_by', User::where('tenant_id', $user->tenant_id)->pluck('id'));
                 }
@@ -136,7 +136,7 @@ class OsqueryRulesProcedure extends Procedure
         return [
             'rules' => YnhOsqueryRule::query()
                 ->where('enabled', true)
-                ->where(function ($query) use ($user) {
+                ->where(function ($query) use ($user): void {
                     $query->whereNull('created_by');
                     if ($user && !$user->isCywiseAdmin()) {
                         $query->orWhereIn('created_by', User::where('tenant_id', $user->tenant_id)->pluck('id'));

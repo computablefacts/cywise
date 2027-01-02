@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Event;
 
 uses(\Sajya\Server\Testing\ProceduralRequests::class);
 
-it('dispatches one BeginVulnsScan event per port found', function () {
+it('dispatches one BeginVulnsScan event per port found', function (): void {
 
     // Arrange
     Carbon::setTestNow(Carbon::now()->roundSeconds());
@@ -66,7 +66,7 @@ it('dispatches one BeginVulnsScan event per port found', function () {
 
 });
 
-it('dispatches one BeginVulnsScan event even if no ports found', function () {
+it('dispatches one BeginVulnsScan event even if no ports found', function (): void {
 
     // Arrange
     Carbon::setTestNow(Carbon::now()->roundSeconds());
@@ -100,7 +100,7 @@ it('dispatches one BeginVulnsScan event even if no ports found', function () {
 
 });
 
-it('drops too old ports scan', function () {
+it('drops too old ports scan', function (): void {
 
     // Arrange
     asTenant1User();
@@ -123,7 +123,7 @@ it('drops too old ports scan', function () {
 
 });
 
-it('drops ports scan if it is already ended', function () {
+it('drops ports scan if it is already ended', function (): void {
 
     // Arrange
     asTenant1User();
@@ -146,7 +146,7 @@ it('drops ports scan if it is already ended', function () {
 
 });
 
-it('drops ports scan if scan task has errors', function () {
+it('drops ports scan if scan task has errors', function (): void {
 
     // Arrange
     asTenant1User();
@@ -168,7 +168,7 @@ it('drops ports scan if scan task has errors', function () {
 
 });
 
-it('recreates ports scan event if scan task is not terminated', function (string $returnedTaskStatus) {
+it('recreates ports scan event if scan task is not terminated', function (string $returnedTaskStatus): void {
 
     // Arrange
     Carbon::setTestNow(Carbon::now()->roundSeconds());
@@ -195,7 +195,7 @@ it('recreates ports scan event if scan task is not terminated', function (string
     'task status PENDING' => ['PENDING'],
 ]);
 
-it('stores country', function () {
+it('stores country', function (): void {
 
     // Arrange
     asTenant1User();
@@ -235,7 +235,7 @@ it('stores country', function () {
 
 });
 
-it('stores hosting provider information', function () {
+it('stores hosting provider information', function (): void {
 
     // Arrange
     asTenant1User();

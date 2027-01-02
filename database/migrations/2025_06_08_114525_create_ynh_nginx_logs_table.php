@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('ynh_nginx_logs', function (Blueprint $table) {
+        Schema::create('ynh_nginx_logs', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->boolean('updated')->default(false);

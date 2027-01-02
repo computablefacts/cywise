@@ -29,7 +29,7 @@ class EmbedChunks implements ShouldQueue
             ->orderBy('id')
             ->limit(self::DISPATCH_BATCH_SIZE)
             ->pluck('id')
-            ->each(function (int $chunkId) {
+            ->each(function (int $chunkId): void {
                 if (!Cache::add(EmbedChunk::dispatchKey($chunkId), true, now()->addSeconds(EmbedChunk::DISPATCH_TTL_IN_SECONDS))) {
                     return;
                 }

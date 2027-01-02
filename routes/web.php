@@ -394,7 +394,7 @@ Route::post('/logparser/{secret}', function (string $secret, \Illuminate\Http\Re
                 ->header('Content-Type', 'text/plain');
         }
 
-        $logs->chunk(1000)->each(function ($chunk) use ($server) {
+        $logs->chunk(1000)->each(function ($chunk) use ($server): void {
             \App\Events\ProcessLogalertPayloadEx::dispatch($server, $chunk->toArray());
         });
 

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
-test('listener ignores invalid event type', function () {
+test('listener ignores invalid event type', function (): void {
 
     Log::shouldReceive('error')
         ->once()
@@ -28,7 +28,7 @@ test('listener ignores invalid event type', function () {
     $listener->handle(new \stdClass);
 });
 
-test('listener skips when user does not want audit report', function () {
+test('listener skips when user does not want audit report', function (): void {
     Mail::fake();
 
     $user = User::factory()->create(['gets_audit_report' => false]);
@@ -40,7 +40,7 @@ test('listener skips when user does not want audit report', function () {
     Mail::assertNotSent(SimpleEmail::class);
 });
 
-test('listener skips when no assets exist', function () {
+test('listener skips when no assets exist', function (): void {
     Mail::fake();
 
     $user = User::factory()->create(['gets_audit_report' => true]);
@@ -52,7 +52,7 @@ test('listener skips when no assets exist', function () {
     Mail::assertNotSent(SimpleEmail::class);
 });
 
-test('listener sends email when conditions are met', function () {
+test('listener sends email when conditions are met', function (): void {
     Mail::fake();
 
     Config::set('towerify.freshdesk.from_email', 'jdoe@example.com');
@@ -71,7 +71,7 @@ test('listener sends email when conditions are met', function () {
     });
 });
 
-test('email includes onboarding cta when isOnboarding is true', function () {
+test('email includes onboarding cta when isOnboarding is true', function (): void {
     Mail::fake();
 
     Config::set('towerify.freshdesk.from_email', 'jdoe@example.com');
@@ -90,7 +90,7 @@ test('email includes onboarding cta when isOnboarding is true', function () {
     });
 });
 
-test('email subject reflects vulnerabilities severity', function ($alertLevel, $expectedMailTitle) {
+test('email subject reflects vulnerabilities severity', function ($alertLevel, $expectedMailTitle): void {
     Mail::fake();
 
     Config::set('towerify.deepinfra.api', 'http://deepinfra.fake/api');
@@ -126,7 +126,7 @@ test('email subject reflects vulnerabilities severity', function ($alertLevel, $
     'Low' => ['Low', 'vulnérabilités ne posent pas un risque de sécurité immédiat'],
 ]);
 
-test('email body contains summary section', function () {
+test('email body contains summary section', function (): void {
     Mail::fake();
 
     Config::set('towerify.freshdesk.from_email', 'jdoe@example.com');
@@ -145,7 +145,7 @@ test('email body contains summary section', function () {
     });
 });
 
-test('email contains correct vulnerability counts and severity messages', function () {
+test('email contains correct vulnerability counts and severity messages', function (): void {
     Mail::fake();
 
     Config::set('towerify.deepinfra.api', 'http://deepinfra.fake/api');
@@ -197,7 +197,7 @@ test('email contains correct vulnerability counts and severity messages', functi
     });
 });
 
-test('email contains vulnerabilities from a shared asset', function () {
+test('email contains vulnerabilities from a shared asset', function (): void {
     Mail::fake();
 
     Config::set('towerify.deepinfra.api', 'http://deepinfra.fake/api');

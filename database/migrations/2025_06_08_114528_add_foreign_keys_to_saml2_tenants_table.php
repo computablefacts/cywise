@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('saml2_tenants', function (Blueprint $table) {
+        Schema::table('saml2_tenants', function (Blueprint $table): void {
             $table->foreign(['tenant_id'])->references(['id'])->on('tenants')->onUpdate('restrict')->onDelete('cascade');
         });
     }
@@ -20,7 +20,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('saml2_tenants', function (Blueprint $table) {
+        Schema::table('saml2_tenants', function (Blueprint $table): void {
             $table->dropForeign('saml2_tenants_tenant_id_foreign');
         });
     }

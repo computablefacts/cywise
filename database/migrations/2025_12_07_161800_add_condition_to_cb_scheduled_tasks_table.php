@@ -11,7 +11,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('cb_scheduled_tasks', function (Blueprint $table) {
+        Schema::table('cb_scheduled_tasks', function (Blueprint $table): void {
             $table->string('condition', 1000);
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('cb_scheduled_tasks', function (Blueprint $table) {
+        Schema::table('cb_scheduled_tasks', function (Blueprint $table): void {
             $table->dropColumn('condition');
         });
     }

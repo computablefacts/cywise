@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('am_ports_tags', function (Blueprint $table) {
+        Schema::create('am_ports_tags', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->unsignedBigInteger('port_id')->index('am_ports_tags_port_id_foreign');

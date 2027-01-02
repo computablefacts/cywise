@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 uses(\Sajya\Server\Testing\ProceduralRequests::class);
 
-it('starts a vuln scan', function () {
+it('starts a vuln scan', function (): void {
 
     // Arrange
     Carbon::setTestNow(Carbon::now()->roundSeconds());
@@ -46,7 +46,7 @@ it('starts a vuln scan', function () {
 
 });
 
-it('drops ports scan if vuln scan not launched', function () {
+it('drops ports scan if vuln scan not launched', function (): void {
 
     asTenant1User();
     $scan = createScan(null, [

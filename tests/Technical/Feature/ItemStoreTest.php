@@ -6,7 +6,7 @@ use App\Models\TimelineItem;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 
-it('creates an item', function () {
+it('creates an item', function (): void {
     asTenant1User();
     $item = TimelineItem::createItem(tenant1User()->id, 'webpage', now(), 0, [
         'id' => 1234567890,
@@ -24,7 +24,7 @@ it('creates an item', function () {
     ]);
 });
 
-it('hides an item', function () {
+it('hides an item', function (): void {
     asTenant1User();
     $item = TimelineItem::createItem(tenant1User()->id, 'hide_item', now());
     $item->hideItem();
@@ -39,7 +39,7 @@ it('hides an item', function () {
     expect(TimelineItem::fetchItems(tenant1User()->id, 'hide_item', null, null, 0))->toHaveCount(0);
 });
 
-it('shows an item', function () {
+it('shows an item', function (): void {
     asTenant1User();
     $item = TimelineItem::createItem(tenant1User()->id, 'hide_item', now(), TimelineItem::FLAG_HIDDEN);
 
@@ -53,7 +53,7 @@ it('shows an item', function () {
     expect($item->isDeleted())->toBeFalse();
 });
 
-it('deletes an item', function () {
+it('deletes an item', function (): void {
     asTenant1User();
     $item = TimelineItem::createItem(tenant1User()->id, 'delete_item', now());
     $item->deleteItem();
@@ -68,7 +68,7 @@ it('deletes an item', function () {
     expect(TimelineItem::fetchItems(tenant1User()->id, 'delete_item', null, null, 0))->toHaveCount(0);
 });
 
-it('restores an item', function () {
+it('restores an item', function (): void {
     asTenant1User();
     $item = TimelineItem::createItem(tenant1User()->id, 'hide_item', now(), TimelineItem::FLAG_DELETED);
 
@@ -82,7 +82,7 @@ it('restores an item', function () {
     expect($item->isDeleted())->toBeFalse();
 });
 
-it('adds an attribute', function () {
+it('adds an attribute', function (): void {
     asTenant1User();
     $item = TimelineItem::createItem(tenant1User()->id, 'add_attribute', now());
 
@@ -95,7 +95,7 @@ it('adds an attribute', function () {
     expect($item->attributes())->toEqual(['pi' => 3.14]);
 });
 
-it('updates an attribute', function () {
+it('updates an attribute', function (): void {
     asTenant1User();
     $item = TimelineItem::createItem(tenant1User()->id, 'update_attribute', now(), 0, ['pi' => 3.14]);
 
@@ -108,7 +108,7 @@ it('updates an attribute', function () {
     expect($item->attributes())->toEqual(['pi' => 3.14159265359]);
 });
 
-it('removes an attribute', function () {
+it('removes an attribute', function (): void {
     asTenant1User();
     $item = TimelineItem::createItem(tenant1User()->id, 'remove_attribute', now(), 0, ['pi' => 3.14]);
 
@@ -121,7 +121,7 @@ it('removes an attribute', function () {
     expect($item->attributes())->toBeEmpty();
 });
 
-it('fetch items with type filter', function () {
+it('fetch items with type filter', function (): void {
     asTenant1User();
     TimelineItem::createItem(tenant1User()->id, 'webpage_1', now(), 0, [
         'id' => 1234567890,
@@ -133,7 +133,7 @@ it('fetch items with type filter', function () {
     expect(TimelineItem::fetchItems(tenant1User()->id, 'webpage_1'))->toHaveCount(1);
 });
 
-it('fetch items with timestamp filters', function () {
+it('fetch items with timestamp filters', function (): void {
     $yesterday = Carbon::yesterday();
     $tomorrow = Carbon::tomorrow();
 
@@ -150,7 +150,7 @@ it('fetch items with timestamp filters', function () {
     expect(TimelineItem::fetchItems(tenant1User()->id, 'webpage_2', $yesterday, $tomorrow))->toHaveCount(1);
 });
 
-it('fetch items with attribute filters', function () {
+it('fetch items with attribute filters', function (): void {
     asTenant1User();
     TimelineItem::createItem(tenant1User()->id, 'webpage_3', now(), 0, [
         'id' => 1234567890,
@@ -198,7 +198,7 @@ it('fetch items with attribute filters', function () {
     ]))->toHaveCount(1);
 });
 
-it('snoozes an item', function () {
+it('snoozes an item', function (): void {
     asTenant1User();
     $timestamp = now();
     $item = TimelineItem::createItem(tenant1User()->id, 'snoozed_1', $timestamp, 0, [
@@ -243,7 +243,7 @@ it('snoozes an item', function () {
     ]);
 });
 
-it('reschedules an item', function () {
+it('reschedules an item', function (): void {
     asTenant1User();
     $timestamp = now();
     $item = TimelineItem::createItem(tenant1User()->id, 'rescheduled_1', $timestamp, 0, [
@@ -288,7 +288,7 @@ it('reschedules an item', function () {
     ]);
 });
 
-it('shares an item', function () {
+it('shares an item', function (): void {
     asTenant1User();
     $timestamp = now();
     $item = TimelineItem::createItem(tenant1User()->id, 'shared_1', $timestamp, 0, [

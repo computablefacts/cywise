@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('ynh_ssh_traces', function (Blueprint $table) {
+        Schema::create('ynh_ssh_traces', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->unsignedBigInteger('user_id')->nullable()->index('ynh_ssh_traces_user_id_foreign');

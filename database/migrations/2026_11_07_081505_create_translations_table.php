@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('translations', function (Blueprint $table) {
+        Schema::create('translations', function (Blueprint $table): void {
             $table->id();
             $table->string('from_lang', 10);
             $table->string('to_lang', 10);

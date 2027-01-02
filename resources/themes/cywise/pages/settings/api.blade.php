@@ -97,13 +97,13 @@
                                 ->maxLength(255),
                             // ...
                         ])
-                        ->after(function($record) {
+                        ->after(function($record): void {
                             ActivityLog::log('api_key_updated', 'API key updated: ' . $record->name, [
                                 'key_name' => $record->name
                             ]);
                         }),
                     DeleteAction::make()
-                        ->after(function($record) {
+                        ->after(function($record): void {
                             ActivityLog::log('api_key_deleted', 'API key deleted: ' . $record->name, [
                                 'key_name' => $record->name
                             ]);

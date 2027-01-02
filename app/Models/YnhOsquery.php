@@ -112,7 +112,7 @@ class YnhOsquery extends Model
         $schedule = [];
         (new OsqueryRulesProcedure())
             ->list(new JsonRpcRequest())['rules']
-            ->each(function (YnhOsqueryRule $rule) use (&$schedule) {
+            ->each(function (YnhOsqueryRule $rule) use (&$schedule): void {
                 $schedule[$rule->name] = [
                     'query' => $rule->query,
                     'interval' => $rule->interval,

@@ -127,7 +127,7 @@ class CollectionsProcedure extends Procedure
     {
         return Collection::query()
             ->where('is_deleted', false)
-            ->where(function (Builder $query) use ($user) {
+            ->where(function (Builder $query) use ($user): void {
                 $query->where('name', "privcol{$user->id}")
                     ->orWhere('name', 'not like', "privcol%");
             });

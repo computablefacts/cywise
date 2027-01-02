@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->string('telegram_chat_id')->nullable()->after('telegram_webhook_secret');
             $table->string('whatsapp_phone_number')->nullable()->after('whatsapp_webhook_secret');
         });
@@ -22,7 +22,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->dropColumn(['telegram_chat_id', 'whatsapp_phone_number']);
         });
     }

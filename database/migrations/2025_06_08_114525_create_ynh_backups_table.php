@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('ynh_backups', function (Blueprint $table) {
+        Schema::create('ynh_backups', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->unsignedBigInteger('user_id')->nullable()->index('ynh_backups_user_id_foreign');

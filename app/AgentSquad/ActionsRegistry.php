@@ -50,10 +50,10 @@ class ActionsRegistry
 
         // Fetch settings for user and tenant in one shot
         $settings = ActionSetting::query()
-            ->where(function ($q) use ($user, $tenantId) {
-                $q->where(function ($q2) use ($tenantId) {
+            ->where(function ($q) use ($user, $tenantId): void {
+                $q->where(function ($q2) use ($tenantId): void {
                     $q2->where('scope_type', 'tenant')->where('scope_id', $tenantId);
-                })->orWhere(function ($q3) use ($user) {
+                })->orWhere(function ($q3) use ($user): void {
                     $q3->where('scope_type', 'user')->where('scope_id', $user->id);
                 });
             })

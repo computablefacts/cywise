@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('am_assets_tags_hashes', function (Blueprint $table) {
+        Schema::table('am_assets_tags_hashes', function (Blueprint $table): void {
             if (Schema::hasColumn('am_assets_tags_hashes', 'views')) {
                 $table->dropColumn('views');
             }
@@ -23,7 +23,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('am_assets_tags_hashes', function (Blueprint $table) {
+        Schema::table('am_assets_tags_hashes', function (Blueprint $table): void {
             if (!Schema::hasColumn('am_assets_tags_hashes', 'views')) {
                 $table->integer('views')->default(0);
             }

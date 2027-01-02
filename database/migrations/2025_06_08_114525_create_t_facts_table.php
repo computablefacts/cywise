@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('t_facts', function (Blueprint $table) {
+        Schema::create('t_facts', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->unsignedBigInteger('owned_by')->index('t_facts_owned_by_foreign');

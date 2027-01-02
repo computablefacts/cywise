@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('ynh_servers', function (Blueprint $table) {
+        Schema::create('ynh_servers', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->string('name');
             $table->string('version')->nullable();

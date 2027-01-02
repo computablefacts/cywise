@@ -48,7 +48,7 @@ class AlertFactory extends Factory
     {
         return $this->state(function (array $attributes) {
             return [];
-        })->afterCreating(function (Alert $alert) {
+        })->afterCreating(function (Alert $alert): void {
             $asset = $alert->asset();
             $asset->is_monitored = true;
             $asset->save();
@@ -59,7 +59,7 @@ class AlertFactory extends Factory
     {
         return $this->state(function (array $attributes) {
             return [];
-        })->afterCreating(function (Alert $alert) {
+        })->afterCreating(function (Alert $alert): void {
             $asset = $alert->asset();
             $asset->is_monitored = false;
             $asset->save();

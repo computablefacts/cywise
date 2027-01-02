@@ -40,7 +40,7 @@ class AssetFactory extends Factory
 
     public function configure(): static
     {
-        return $this->afterMaking(function (Asset $asset) {
+        return $this->afterMaking(function (Asset $asset): void {
             if (IsValidDomain::test($asset->asset)) {
                 $asset->type = AssetTypesEnum::DNS;
             } elseif (IsValidIpAddress::test($asset->asset)) {

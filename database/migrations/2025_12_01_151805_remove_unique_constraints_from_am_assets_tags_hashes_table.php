@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('am_assets_tags_hashes', function (Blueprint $table) {
+        Schema::table('am_assets_tags_hashes', function (Blueprint $table): void {
             // Supprimer la contrainte de clé étrangère d'abord
             $table->dropForeign('am_assets_tags_hashes_tag_foreign');
             
@@ -29,7 +29,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('am_assets_tags_hashes', function (Blueprint $table) {
+        Schema::table('am_assets_tags_hashes', function (Blueprint $table): void {
             // Supprimer la clé étrangère
             $table->dropForeign('am_assets_tags_hashes_tag_foreign');
             

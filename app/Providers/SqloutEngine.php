@@ -111,14 +111,14 @@ class SqloutEngine extends Engine
                         $builder->model->getKeyName() . " as {$alias}_id",
                         $order['column'] . " as {$alias}_order",
                     ]);
-                $query->joinSub($subQuery, $alias, function ($join) use ($alias) {
+                $query->joinSub($subQuery, $alias, function ($join) use ($alias): void {
                     $join->on('record_id', '=', $alias . '_id');
                 });
                 $query->orderBy($alias . '_order', $order['direction']);
             }
         }
 
-        $query->whereHasMorph('record', get_class($builder->model), function ($query) use ($builder) {
+        $query->whereHasMorph('record', get_class($builder->model), function ($query) use ($builder): void {
             $this->applyQueryScopes($builder, $query);
         });
 

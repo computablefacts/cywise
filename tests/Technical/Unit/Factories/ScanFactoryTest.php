@@ -3,7 +3,7 @@
 use App\Models\Asset;
 use App\Models\Scan;
 
-it('creates a scan with default state', function () {
+it('creates a scan with default state', function (): void {
     $scan = Scan::factory()->create();
 
     expect($scan->asset_id)->not()->toBeNull();
@@ -17,7 +17,7 @@ it('creates a scan with default state', function () {
     expect($scan->vulns_scan_ends_at)->toBeNull();
 });
 
-it('creates a scan with ports scan started state', function () {
+it('creates a scan with ports scan started state', function (): void {
     $scan = Scan::factory()->portsScanStarted()->create();
 
     expect($scan->ports_scan_id)->not()->toBeNull();
@@ -29,7 +29,7 @@ it('creates a scan with ports scan started state', function () {
     expect($scan->vulns_scan_ends_at)->toBeNull();
 });
 
-it('creates a scan with ports scan ended state', function () {
+it('creates a scan with ports scan ended state', function (): void {
     $scan = Scan::factory()->portsScanEnded()->create();
 
     expect($scan->ports_scan_id)->not()->toBeNull();
@@ -44,7 +44,7 @@ it('creates a scan with ports scan ended state', function () {
     expect($scan->ports_scan_begins_at->lt($scan->ports_scan_ends_at))->toBeTrue();
 });
 
-it('creates a scan with vulns scan started state', function () {
+it('creates a scan with vulns scan started state', function (): void {
     $scan = Scan::factory()->vulnsScanStarted()->create();
 
     expect($scan->ports_scan_id)->not()->toBeNull();
@@ -60,7 +60,7 @@ it('creates a scan with vulns scan started state', function () {
     expect($scan->ports_scan_ends_at->lt($scan->vulns_scan_begins_at))->toBeTrue();
 });
 
-it('creates a scan with vulns scan ended state', function () {
+it('creates a scan with vulns scan ended state', function (): void {
     $scan = Scan::factory()->vulnsScanEnded()->create();
 
     expect($scan->ports_scan_id)->not()->toBeNull();
@@ -77,28 +77,28 @@ it('creates a scan with vulns scan ended state', function () {
     expect($scan->vulns_scan_begins_at->lt($scan->vulns_scan_ends_at))->toBeTrue();
 });
 
-test('port scan ID should be next scan ID for asset when a port scan starts', function () {
+test('port scan ID should be next scan ID for asset when a port scan starts', function (): void {
     $scan = Scan::factory()->portsScanStarted()->create();
 
     $asset = $scan->asset;
     expect($asset->next_scan_id)->toBe($scan->ports_scan_id);
 });
 
-test('port scan ID should be next scan ID for asset when a port scan ends', function () {
+test('port scan ID should be next scan ID for asset when a port scan ends', function (): void {
     $scan = Scan::factory()->portsScanEnded()->create();
 
     $asset = $scan->asset;
     expect($asset->next_scan_id)->toBe($scan->ports_scan_id);
 });
 
-test('port scan ID should be next scan ID for asset when a vuln scan starts', function () {
+test('port scan ID should be next scan ID for asset when a vuln scan starts', function (): void {
     $scan = Scan::factory()->vulnsScanStarted()->create();
 
     $asset = $scan->asset;
     expect($asset->next_scan_id)->toBe($scan->ports_scan_id);
 });
 
-test('port scan ID should be current scan ID for asset when a vuln scan ends', function () {
+test('port scan ID should be current scan ID for asset when a vuln scan ends', function (): void {
     $scan = Scan::factory()->vulnsScanEnded()->create();
 
     $asset = $scan->asset;

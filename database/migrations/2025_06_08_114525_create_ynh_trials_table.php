@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('ynh_trials', function (Blueprint $table) {
+        Schema::create('ynh_trials', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->unsignedBigInteger('created_by')->nullable()->index('ynh_trials_created_by_foreign');

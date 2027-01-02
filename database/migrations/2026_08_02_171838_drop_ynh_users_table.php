@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('ynh_users', function (Blueprint $table) {
+        Schema::table('ynh_users', function (Blueprint $table): void {
             $table->dropForeign(['ynh_server_id']);
         });
 

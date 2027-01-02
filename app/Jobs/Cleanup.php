@@ -55,13 +55,13 @@ class Cleanup implements ShouldQueue
         $this->removeEventsAssociatedWithDisabledOsqueryRules();
         $this->removeOverflowingEvents();
 
-        User::all()->each(function (User $user) {
+        User::all()->each(function (User $user): void {
 
             $user->actAs(); // otherwise the tenant will not be properly set
 
             Log::debug("Removing empty framework collections for user {$user->email}...");
 
-            YnhFramework::all()->each(function (YnhFramework $framework) {
+            YnhFramework::all()->each(function (YnhFramework $framework): void {
 
                 $collectionName = $framework->collectionName();
 
@@ -71,7 +71,7 @@ class Cleanup implements ShouldQueue
                     ->where('created_at', '<', now()->subDays(7))
                     ->get()
                     ->filter(fn(Collection $collection) => !$collection->files()->exists())
-                    ->each(function (Collection $collection) {
+                    ->each(function (Collection $collection): void {
                         Log::debug("Marking collection {$collection->name} as deleted...");
                         $collection->is_deleted = true;
                         $collection->save();
@@ -84,19 +84,19 @@ class Cleanup implements ShouldQueue
 
             Vector::query()
                 ->where('created_by', $user->id)
-                ->where(function ($query) {
-                    $query->where(function ($q) {
+                ->where(function ($query): void {
+                    $query->where(function ($q): void {
                         $q->whereNotNull('collection_id')->whereDoesntHave('collection');
-                    })->orWhere(function ($q) {
+                    })->orWhere(function ($q): void {
                         $q->whereNotNull('file_id')->whereDoesntHave('file');
-                    })->orWhere(function ($q) {
+                    })->orWhere(function ($q): void {
                         $q->whereNotNull('chunk_id')->whereDoesntHave('chunk');
                     });
                 })
                 ->orderBy('id')
-                ->chunkById(50, function (\Illuminate\Support\Collection $vectors) {
+                ->chunkById(50, function (\Illuminate\Support\Collection $vectors): void {
                     Log::debug("Processing chunk of {$vectors->count()} vectors...");
-                    $vectors->each(function (Vector $vector) {
+                    $vectors->each(function (Vector $vector): void {
 
                         $hasCollection = true;
                         $hasFile = true;
@@ -189,7 +189,7 @@ class Cleanup implements ShouldQueue
         Asset::withoutGlobalScope('tenant_scope')
             ->whereNotNull('ynh_trial_id')
             ->get()
-            ->each(function (Asset $asset) {
+            ->each(function (Asset $asset): void {
 
                 Log::debug("Processing {$asset->asset} with trial id {$asset->ynh_trial_id}...");
 
@@ -228,7 +228,7 @@ class Cleanup implements ShouldQueue
     {
         Tenant::where('created_at', '<=', now()->subDays(15))
             ->get()
-            ->each(function (Tenant $tenant) {
+            ->each(function (Tenant $tenant): void {
 
                 $hasUsers = User::withoutGlobalScope('tenant_scope')
                     ->where('tenant_id', $tenant->id)
@@ -249,7 +249,7 @@ class Cleanup implements ShouldQueue
                     ->orWhere('deletion_scheduled_at', '<=', now());
             }) */
             ->get()
-            ->each(function (Tenant $tenant) {
+            ->each(function (Tenant $tenant): void {
 
                 $users = User::withoutGlobalScope('tenant_scope')
                     ->where('tenant_id', $tenant->id)
@@ -276,7 +276,7 @@ class Cleanup implements ShouldQueue
                     $tenant->deletion_scheduled_at = now()->addDays(self::DELETION_DELAY_DAYS)->endOfDay();
                     $tenant->save();
 
-                    $users->each(function (User $user) use ($tenant) {
+                    $users->each(function (User $user) use ($tenant): void {
                         $terms = "https://www.cywise.io/terms";
                         $delay = self::DELETION_DELAY_DAYS;
                         $user->notify(Notification::viaEmail("
@@ -293,7 +293,7 @@ class Cleanup implements ShouldQueue
                     Log::info("Tenant {$tenant->id} deletion delay expired. Cleaning up data.");
 
                     $this->cleanupTenantData($users);
-                    $users->each(function (User $user) {
+                    $users->each(function (User $user): void {
                         $user->notify(Notification::viaEmail("
                             <p>Bonjour,</p>
                             <p>Conformément à ce qui vous a été annoncé, vos données ont maintenant été supprimées.</p>

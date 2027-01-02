@@ -21,7 +21,7 @@ abstract class AbstractListener implements ShouldQueue
     final public function handle($event)
     {
         // See https://stackoverflow.com/a/75492264
-        pcntl_signal(SIGALRM, function () {
+        pcntl_signal(SIGALRM, function (): void {
             Log::alert('Job killed!');
             exit;
         });

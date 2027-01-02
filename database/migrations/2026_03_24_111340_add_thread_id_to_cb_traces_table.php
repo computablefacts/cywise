@@ -11,7 +11,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('cb_traces', function (Blueprint $table) {
+        Schema::table('cb_traces', function (Blueprint $table): void {
             $table->string('thread_id')->nullable()->index()->after('id');
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('cb_traces', function (Blueprint $table) {
+        Schema::table('cb_traces', function (Blueprint $table): void {
             $table->dropColumn('thread_id');
         });
     }

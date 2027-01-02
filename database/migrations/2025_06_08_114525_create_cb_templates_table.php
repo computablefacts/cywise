@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('cb_templates', function (Blueprint $table) {
+        Schema::create('cb_templates', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->unsignedBigInteger('created_by')->index('cb_templates_created_by_foreign');

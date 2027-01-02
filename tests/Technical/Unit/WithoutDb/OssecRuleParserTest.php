@@ -2,7 +2,7 @@
 
 use App\Helpers\OssecRulesParser;
 
-test('match file', function () {
+test('match file', function (): void {
     $rule = OssecRulesParser::parse("
             \$conf-dirs=/etc/apache2/conf-enabled,/etc/apache2/mods-enabled,/etc/apache2/sites-enabled,/etc/httpd/conf.d,/etc/httpd/modsecurity.d;
             \$mods-en=/etc/apache2/mods-enabled;
@@ -78,7 +78,7 @@ test('match file', function () {
     ]);
 });
 
-test('match registry', function () {
+test('match registry', function (): void {
     $rule = OssecRulesParser::parse("
             [CIS - Microsoft Windows Server 2012 R2 - 18.3.5: Ensure 'MSS: (KeepAliveTime) How often keep-alive packets are sent in milliseconds' is set to 'Enabled: 300,000 or 5 minutes'] [any] [https://workbench.cisecurity.org/benchmarks/288]
             r:HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters -> KeepAliveTime -> !493e0;
@@ -112,7 +112,7 @@ test('match registry', function () {
     ]);
 });
 
-test('match negated registry', function () {
+test('match negated registry', function (): void {
     $rule = OssecRulesParser::parse("
             [Ensure 'Accounts: Limit local account use of blank passwords to console logon only' is set to 'Enabled'.] [any] []
             not r:HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Lsa -> LimitBlankPasswordUse;
@@ -134,7 +134,7 @@ test('match negated registry', function () {
     ]);
 });
 
-test('match command1', function () {
+test('match command1', function (): void {
     $rule = OssecRulesParser::parse("
             [Ensure rsync service is either not installed or masked] [any] []
             c:dpkg-query -W -f='\${binary:Package}\\t\${Status}\\t\${db:Status-Status}\\n' rsync -> r:unknown ok not-installed|dpkg-query: no packages found matching rsync;
@@ -175,7 +175,7 @@ test('match command1', function () {
     ]);
 });
 
-test('match command2', function () {
+test('match command2', function (): void {
     $rule = OssecRulesParser::parse("
             [Ensure only strong Ciphers are used] [none] [https://nvd.nist.gov/vuln/detail/CVE-2016-2183,https://www.openssh.com/txt/cbc.adv,https://nvd.nist.gov/vuln/detail/CVE-2008-5161]
             c:sshd -T -> r:^ciphers && r:3des-cbc|aes128-cbc|aes192-cbc|aes256-cbc;
@@ -203,7 +203,7 @@ test('match command2', function () {
     ]);
 });
 
-test('match command3', function () {
+test('match command3', function (): void {
     $rule = OssecRulesParser::parse("
             [Ensure 'Enforce password history' is set to '24 or more password(s)'.] [all] [https://www.cisecurity.org/white-papers/cis-password-policy-guide/]
             c:net.exe accounts -> n:Length of password history maintained:\s+(\d+) compare >= 24;
@@ -228,7 +228,7 @@ test('match command3', function () {
     ]);
 });
 
-test('evaluate regex match', function () {
+test('evaluate regex match', function (): void {
     $ctx = [
         'fetch_file' => function (string $file) {
             return $file === '/etc/hosts' ? [
@@ -280,7 +280,7 @@ test('evaluate regex match', function () {
     expect(OssecRulesParser::evaluate($ctx, $rule))->toBeFalse();
 });
 
-test('evaluate value extraction', function () {
+test('evaluate value extraction', function (): void {
     $ctx = [
         'fetch_file' => function (string $file) {
             return $file === '/proc/stat' ? [
@@ -336,7 +336,7 @@ test('evaluate value extraction', function () {
     expect(OssecRulesParser::evaluate($ctx, $rule))->toBeTrue();
 });
 
-test('evaluate list files in directory', function () {
+test('evaluate list files in directory', function (): void {
     $ctx = [
         'list_files' => function (string $dir) {
             return [
@@ -386,7 +386,7 @@ test('evaluate list files in directory', function () {
     expect(OssecRulesParser::evaluate($ctx, $rule))->toBeTrue();
 });
 
-test('evaluate check registry entries', function () {
+test('evaluate check registry entries', function (): void {
     $ctx = [
         'registry_entry_exists' => function (string $entry) {
             return $entry === 'HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Lsa';
@@ -423,7 +423,7 @@ test('evaluate check registry entries', function () {
     expect(OssecRulesParser::evaluate($ctx, $rule))->toBeTrue();
 });
 
-test('evaluate check negated registry entries', function () {
+test('evaluate check negated registry entries', function (): void {
     $rule = OssecRulesParser::parse("
             [Ensure 'Accounts: Limit local account use of blank passwords to console logon only' is set to 'Enabled'.] [any] []
             not r:HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Lsa -> LimitBlankPasswordUse;

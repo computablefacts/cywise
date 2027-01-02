@@ -4,7 +4,7 @@ use App\Events\SendAuditReport;
 use App\Models\User;
 use Illuminate\Support\Facades\Event;
 
-test('event can be instantiated with user and default isOnboarding value', function () {
+test('event can be instantiated with user and default isOnboarding value', function (): void {
     $user = User::factory()->create();
     $event = new SendAuditReport($user);
 
@@ -12,7 +12,7 @@ test('event can be instantiated with user and default isOnboarding value', funct
     expect($event->isOnboarding)->toBeFalse();
 });
 
-test('event can be instantiated with user and isOnboarding true', function () {
+test('event can be instantiated with user and isOnboarding true', function (): void {
     $user = User::factory()->create();
     $event = new SendAuditReport($user, true);
 
@@ -20,7 +20,7 @@ test('event can be instantiated with user and isOnboarding true', function () {
     expect($event->isOnboarding)->toBeTrue();
 });
 
-test('event is dispatchable', function () {
+test('event is dispatchable', function (): void {
     $user = User::factory()->create();
     Event::fake();
 
@@ -29,7 +29,7 @@ test('event is dispatchable', function () {
     Event::assertDispatched(SendAuditReport::class);
 });
 
-test('event contains correct user data', function () {
+test('event contains correct user data', function (): void {
     $user = User::factory()->create();
     $event = new SendAuditReport($user, false);
 
@@ -37,7 +37,7 @@ test('event contains correct user data', function () {
     expect($event->user->email)->toBe($user->email);
 });
 
-test('listener handles SendAuditReport event', function () {
+test('listener handles SendAuditReport event', function (): void {
     $user = User::factory()->create();
     Event::fake();
 
@@ -48,7 +48,7 @@ test('listener handles SendAuditReport event', function () {
     });
 });
 
-test('listener processes audit report for non-onboarding users', function () {
+test('listener processes audit report for non-onboarding users', function (): void {
     $user = User::factory()->create();
     Event::fake();
 
@@ -59,7 +59,7 @@ test('listener processes audit report for non-onboarding users', function () {
     });
 });
 
-test('listener can handle multiple audit report events', function () {
+test('listener can handle multiple audit report events', function (): void {
     $user1 = User::factory()->create();
     $user2 = User::factory()->create();
     Event::fake();

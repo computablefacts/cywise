@@ -11,7 +11,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('ynh_osquery_rules', function (Blueprint $table) {
+        Schema::table('ynh_osquery_rules', function (Blueprint $table): void {
             $table->unsignedBigInteger('created_by')->nullable();
             $table->foreign(['created_by'])->references(['id'])->on('users')->onUpdate('restrict')->onDelete('cascade');
         });

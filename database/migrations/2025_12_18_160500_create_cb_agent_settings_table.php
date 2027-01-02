@@ -8,7 +8,7 @@ return new class extends Migration {
 
     public function up(): void
     {
-        Schema::create('cb_action_settings', function (Blueprint $table) {
+        Schema::create('cb_action_settings', function (Blueprint $table): void {
             $table->id();
             $table->string('scope_type'); // 'tenant' or 'user'
             $table->unsignedBigInteger('scope_id');
