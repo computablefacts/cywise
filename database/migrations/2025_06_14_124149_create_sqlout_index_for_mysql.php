@@ -14,7 +14,7 @@ class CreateSqloutIndexForMysql extends Migration
      */
     public function up()
     {
-        Schema::connection('mysql')->create('searchindex', function (Blueprint $table) {
+        Schema::connection('mysql')->create('searchindex', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->string('record_type', 191)->index();
             $table->unsignedBigInteger('record_id')->index();

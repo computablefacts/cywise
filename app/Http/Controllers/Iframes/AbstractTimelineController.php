@@ -279,8 +279,8 @@ abstract class AbstractTimelineController extends Controller
             return $query
                 ->when($assetId, fn($q, $assetId) => $q->where('id', $assetId))
                 ->when($tld, fn($q, $tld) => $q->where(fn($q) => $q->where('tld', 'LIKE', '%' . Str::lower($tld) . '%')->orWhere('asset', 'LIKE', '%' . Str::lower($tld) . '%')))
-                ->when($tags && count($tags) > 0, function ($q) use ($tags) {
-                    $q->whereHas('tags', function ($sub) use ($tags) {
+                ->when($tags && count($tags) > 0, function ($q) use ($tags): void {
+                    $q->whereHas('tags', function ($sub) use ($tags): void {
                         $sub->whereIn('tag', $tags);
                     });
                 });
@@ -299,7 +299,7 @@ abstract class AbstractTimelineController extends Controller
             ->groupBy('asset_id')
             ->map(fn($scans) => [$scans->first()->ip]);
 
-        $items->each(function (Asset $asset) use ($assetIps) {
+        $items->each(function (Asset $asset) use ($assetIps): void {
             if ($asset->isIp()) {
                 $asset->setRelation('ip_addresses', [$asset->asset]);
             } else {
@@ -321,7 +321,7 @@ abstract class AbstractTimelineController extends Controller
             ->pluck('am_scans.asset_id')
             ->toBase();
 
-        $items->each(function (Asset $asset) use ($serversWithAgent, $cloudflareAssets) {
+        $items->each(function (Asset $asset) use ($serversWithAgent, $cloudflareAssets): void {
             $hasAgent = collect($asset->ip_addresses)->intersect($serversWithAgent)->isNotEmpty();
             $asset->setAttribute('has_agent', $hasAgent);
 

@@ -11,7 +11,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->text('fusionlive_username')->after('ynh_password')->nullable();
             $table->text('fusionlive_password')->after('fusionlive_username')->nullable();
         });
@@ -22,7 +22,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->dropColumn(['fusionlive_username', 'fusionlive_password']);
         });
     }

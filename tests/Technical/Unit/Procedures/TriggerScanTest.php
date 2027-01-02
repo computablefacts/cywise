@@ -5,7 +5,7 @@ use App\Models\Scan;
 
 uses(\Sajya\Server\Testing\ProceduralRequests::class);
 
-it('should trigger a scan for an asset', function () {
+it('should trigger a scan for an asset', function (): void {
 
     asTenant1User();
     $asset = createAsset('www.example.com', true);
@@ -31,7 +31,7 @@ it('should trigger a scan for an asset', function () {
 
 });
 
-it('should NOT trigger a scan with no asset', function () {
+it('should NOT trigger a scan with no asset', function (): void {
 
     expect()->startPortsScanToNotBeCalled();
 
@@ -42,7 +42,7 @@ it('should NOT trigger a scan with no asset', function () {
 
 });
 
-it('should NOT trigger a scan with an asset not monitored', function () {
+it('should NOT trigger a scan with an asset not monitored', function (): void {
 
     asTenant1User();
     createAsset('www.example.com', false);
@@ -56,11 +56,11 @@ it('should NOT trigger a scan with an asset not monitored', function () {
 
 });
 
-it('should remove dangling scans', function () {
+it('should remove dangling scans', function (): void {
     //
 })->todo('Not yet implemented');
 
-it('should NOT trigger a scan for a domain with no IP and mark it', function () {
+it('should NOT trigger a scan for a domain with no IP and mark it', function (): void {
 
     asTenant1User();
     $asset = createAsset('no-ip.example.com', true);

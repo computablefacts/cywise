@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('t_items_items', function (Blueprint $table) {
+        Schema::table('t_items_items', function (Blueprint $table): void {
             $table->foreign(['from_item_id'])->references(['id'])->on('t_items')->onUpdate('restrict')->onDelete('cascade');
             $table->foreign(['to_item_id'])->references(['id'])->on('t_items')->onUpdate('restrict')->onDelete('cascade');
         });
@@ -22,7 +22,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('t_items_items', function (Blueprint $table) {
+        Schema::table('t_items_items', function (Blueprint $table): void {
             $table->dropForeign('t_items_items_from_item_id_foreign');
             $table->dropForeign('t_items_items_to_item_id_foreign');
         });

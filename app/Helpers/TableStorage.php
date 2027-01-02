@@ -242,7 +242,7 @@ class TableStorage
             return Str::startsWith($file, $tableName);
         })->sortByDesc(function ($file) use ($disk) {
             return $disk->lastModified($file);
-        })->skip($filesToKeep)->each(function ($file) use ($disk) {
+        })->skip($filesToKeep)->each(function ($file) use ($disk): void {
             $disk->delete($file);
         });
     }

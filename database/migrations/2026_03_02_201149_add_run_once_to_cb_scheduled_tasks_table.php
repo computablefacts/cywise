@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('cb_scheduled_tasks', function (Blueprint $table) {
+        Schema::table('cb_scheduled_tasks', function (Blueprint $table): void {
             $table->boolean('run_once')->default(false)->after('enabled');
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('cb_scheduled_tasks', function (Blueprint $table) {
+        Schema::table('cb_scheduled_tasks', function (Blueprint $table): void {
             $table->dropColumn('run_once');
         });
     }

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             if (!Schema::hasColumn('users', 'telegram_bot_token')) {
                 $table->string('telegram_bot_token', 255)->nullable()->after('gets_audit_report');
             }
@@ -19,7 +19,7 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             if (Schema::hasColumn('users', 'telegram_webhook_secret')) {
                 $table->dropUnique(['telegram_webhook_secret']);
                 $table->dropColumn('telegram_webhook_secret');

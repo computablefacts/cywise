@@ -8,7 +8,7 @@ return new class extends Migration {
 
     public function up(): void
     {
-        Schema::create('cb_remote_actions', function (Blueprint $table) {
+        Schema::create('cb_remote_actions', function (Blueprint $table): void {
             $table->id();
             $table->string('name')->unique();
             $table->text('description');

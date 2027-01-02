@@ -3,14 +3,14 @@
 use App\Models\AppConfig;
 use Illuminate\Support\Facades\Blade;
 
-it('falls back to CyberBuddy when no tenant display name is configured', function () {
+it('falls back to CyberBuddy when no tenant display name is configured', function (): void {
     asTenant1User();
 
     expect(tenant_custom_text('CyberBuddy'))->toBe('CyberBuddy');
     expect(Blade::render('<span>{{ tenant_custom_text("CyberBuddy") }}</span>'))->toContain('CyberBuddy');
 });
 
-it('returns the tenant-specific display name when configured', function () {
+it('returns the tenant-specific display name when configured', function (): void {
     $user = tenant1User();
 
     AppConfig::create([
@@ -25,7 +25,7 @@ it('returns the tenant-specific display name when configured', function () {
     expect(Blade::render('<span>{{ tenant_custom_text("CyberBuddy") }}</span>'))->toContain('CyberGuide');
 });
 
-it('does not leak one tenant display name to another tenant', function () {
+it('does not leak one tenant display name to another tenant', function (): void {
     $tenant1User = tenant1User();
 
     AppConfig::create([
@@ -40,7 +40,7 @@ it('does not leak one tenant display name to another tenant', function () {
     expect(Blade::render('<span>{{ tenant_custom_text("CyberBuddy") }}</span>'))->toContain('CyberBuddy');
 });
 
-it('can customize another arbitrary UI text through the generic helper', function () {
+it('can customize another arbitrary UI text through the generic helper', function (): void {
     $user = tenant1User();
 
     AppConfig::create([
@@ -56,7 +56,7 @@ it('can customize another arbitrary UI text through the generic helper', functio
         ->toContain('Open your assistant');
 });
 
-it('does not inject tenant display text keys into laravel config overrides', function () {
+it('does not inject tenant display text keys into laravel config overrides', function (): void {
     $user = tenant1User();
     $displayTextKey = tenant_custom_text_key('CyberBuddy', $user->tenant_id);
     $databasePath = tempnam(sys_get_temp_dir(), 'app-config-override-test-');
@@ -86,7 +86,7 @@ it('does not inject tenant display text keys into laravel config overrides', fun
     }
 });
 
-it('builds a readable slug-based app config key', function () {
+it('builds a readable slug-based app config key', function (): void {
     expect(tenant_custom_text_key('CyberBuddy', 12))
         ->toBe('tenant_display_text.12.cyberbuddy');
     expect(tenant_custom_text_key('Click here to launch', 12))

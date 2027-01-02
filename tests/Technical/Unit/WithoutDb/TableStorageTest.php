@@ -7,12 +7,12 @@ use App\Models\User;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Event;
 
-test('storage type form string', function () {
+test('storage type form string', function (): void {
     expect(TableStorage::StorageTypeFormString('s3'))->toEqual(StorageType::AWS_S3);
     expect(TableStorage::StorageTypeFormString('azure'))->toEqual(StorageType::AZURE_BLOB_STORAGE);
 });
 
-test('credentials from options s3', function () {
+test('credentials from options s3', function (): void {
     // Arrange
     $options = [
         'storage' => 's3',
@@ -35,7 +35,7 @@ test('credentials from options s3', function () {
     expect($credentials['output_folder'])->toEqual('output');
 });
 
-test('credentials from options azure', function () {
+test('credentials from options azure', function (): void {
     // Arrange
     $options = [
         'storage' => 'azure',
@@ -71,7 +71,7 @@ dataset('inDiskProvider', function () {
     ];
 });
 
-test('in disk', function (array $credentials) {
+test('in disk', function (array $credentials): void {
     // Act
     $disk = TableStorage::inDisk($credentials);
 
@@ -96,7 +96,7 @@ dataset('outDiskProvider', function () {
     ];
 });
 
-test('out disk', function (array $credentials) {
+test('out disk', function (array $credentials): void {
     // Act
     $disk = TableStorage::outDisk($credentials);
 
@@ -229,7 +229,7 @@ dataset('clickhouseTableFunctionOrEngineProvider', function () {
     ];
 });
 
-test('in clickhouse table function', function (array $credentials, string $tableName, string $suffix, string $expectedInFunction) {
+test('in clickhouse table function', function (array $credentials, string $tableName, string $suffix, string $expectedInFunction): void {
     // Act
     $result = TableStorage::inClickhouseTableFunction($credentials, $tableName);
 
@@ -237,7 +237,7 @@ test('in clickhouse table function', function (array $credentials, string $table
     expect($result)->toEqual($expectedInFunction);
 })->with('clickhouseTableFunctionOrEngineProvider');
 
-test('out clickhouse table function', function (array $credentials, string $tableName, string $suffix, $unused1, $unused2, string $expectedOutFunction) {
+test('out clickhouse table function', function (array $credentials, string $tableName, string $suffix, $unused1, $unused2, string $expectedOutFunction): void {
     // Act
     $result = TableStorage::outClickhouseTableFunction($credentials, $tableName, $suffix);
 
@@ -245,7 +245,7 @@ test('out clickhouse table function', function (array $credentials, string $tabl
     expect($result)->toEqual($expectedOutFunction);
 })->with('clickhouseTableFunctionOrEngineProvider');
 
-test('out clickhouse table engine', function (array $credentials, string $tableName, string $suffix, $unused1, $unused2, $unused3, string $expectedOutEngine) {
+test('out clickhouse table engine', function (array $credentials, string $tableName, string $suffix, $unused1, $unused2, $unused3, string $expectedOutEngine): void {
     // Act
     $result = TableStorage::outClickhouseTableEngine($credentials, $tableName, $suffix);
 
@@ -253,7 +253,7 @@ test('out clickhouse table engine', function (array $credentials, string $tableN
     expect($result)->toEqual($expectedOutEngine);
 })->with('clickhouseTableFunctionOrEngineProvider');
 
-test('dispatch import table', function () {
+test('dispatch import table', function (): void {
     // Arrange
     $validated = [
         'storage' => 's3',

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('am_leaks', function (Blueprint $table) {
+        Schema::create('am_leaks', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('user_id')->index();
             $table->date('leak_date')->nullable();

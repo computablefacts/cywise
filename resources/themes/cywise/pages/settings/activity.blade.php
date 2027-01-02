@@ -25,7 +25,7 @@ new class extends Component
         }
 
         if ($this->search) {
-            $query->where(function($q) {
+            $query->where(function($q): void {
                 $q->where('description', 'like', '%' . $this->search . '%')
                   ->orWhere('action', 'like', '%' . $this->search . '%');
             });

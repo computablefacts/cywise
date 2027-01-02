@@ -124,7 +124,7 @@ class YnhFramework extends Model
     {
         $text = '';
         $tree = $this->tree();
-        $generateIndentedText = function (array $tree, int $level = 0, $uid = null) use (&$generateIndentedText, &$text) {
+        $generateIndentedText = function (array $tree, int $level = 0, $uid = null) use (&$generateIndentedText, &$text): void {
             if (array_is_list($tree)) {
                 $text .= "<div x-show=\"isExpanded\" x-cloak><div style=\"display:grid;\"><div class=\"overflow-auto\"><p>";
             }
@@ -157,7 +157,7 @@ class YnhFramework extends Model
         $text = '';
         $blocks = [];
         $tree = $this->tree();
-        $generateIndentedText = function (array $tree, int $level = 0, &$titles = []) use (&$generateIndentedText, &$text, &$blocks) {
+        $generateIndentedText = function (array $tree, int $level = 0, &$titles = []) use (&$generateIndentedText, &$text, &$blocks): void {
             foreach ($tree as $key => $value) {
                 $indentation = str_repeat('#', $level + 1);
                 if (is_array($value)) {

@@ -28,7 +28,7 @@ class DemoData
 
     public function stage(User $user, DemoStagesEnum $stage): void
     {
-        DB::transaction(function () use ($user, $stage) {
+        DB::transaction(function () use ($user, $stage): void {
 
             $this->clear($user);
 

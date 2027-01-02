@@ -38,7 +38,7 @@ class PrepareRowdenDataset extends Command
             collect(json_decode(File::get($in), true))
                 ->map(fn(array $item) => $item['vars'])
                 ->filter(fn(array $item) => $item['reviewed_by_human'] === 'TRUE' && $item['reviewed_by_expert'] === 'TRUE')
-                ->each(function (array $item) use ($vectors) {
+                ->each(function (array $item) use ($vectors): void {
                     $question = $item['question'];
                     $answer = $item['answer'];
                     $source = $item['sourceURL'];

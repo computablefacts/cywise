@@ -81,7 +81,7 @@ class SitemapController extends Controller
 
             $urlToLastModified->filter(fn($lastmod, $path) => !Str::contains($path, ['{', '}']))
                 ->sortKeys()
-                ->each(function (string $lastmod, string $path) use ($xml, $baseUrl) {
+                ->each(function (string $lastmod, string $path) use ($xml, $baseUrl): void {
                     $path = Str::ltrim($path, '/');
                     $url = $xml->addChild('url');
                     $url->addChild('loc', htmlspecialchars($baseUrl . ($path === '' ? '' : "/$path")));

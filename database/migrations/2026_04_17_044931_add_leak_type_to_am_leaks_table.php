@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('am_leaks', function (Blueprint $table) {
+        Schema::table('am_leaks', function (Blueprint $table): void {
             $table->string('leak_type')->nullable()->after('leak_date');
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('am_leaks', function (Blueprint $table) {
+        Schema::table('am_leaks', function (Blueprint $table): void {
             $table->dropColumn('leak_type');
         });
     }

@@ -284,7 +284,7 @@ class CywiseSeeder extends Seeder
 
         User::query()
             ->whereHas('roles', fn($query) => $query->whereIn('name', $deprecated))
-            ->each(function (User $user) use ($deprecated) {
+            ->each(function (User $user) use ($deprecated): void {
 
                 $user->roles()
                     ->wherePivotIn('role_id', Role::whereIn('name', $deprecated)->pluck('id'))
@@ -643,12 +643,12 @@ class CywiseSeeder extends Seeder
 
     private function updateAccountsData(): void
     {
-        \App\Models\Tenant::query()->chunkById(100, function ($tenants) {
+        \App\Models\Tenant::query()->chunkById(100, function ($tenants): void {
             /** @var \App\Models\Tenant $tenant */
             foreach ($tenants as $tenant) {
                 User::query()
                     ->where('tenant_id', $tenant->id)
-                    ->chunkById(100, function ($users) {
+                    ->chunkById(100, function ($users): void {
                         /** @var User $user */
                         foreach ($users as $user) {
                             $user->actAs();
@@ -1021,7 +1021,7 @@ class CywiseSeeder extends Seeder
     private function cleanupDisabledOsqueryRules(): void
     {
         \App\Models\YnhOsquery::query()
-            ->whereHas('rule', function ($query) {
+            ->whereHas('rule', function ($query): void {
                 $query->where('enabled', false);
             })
             ->delete();

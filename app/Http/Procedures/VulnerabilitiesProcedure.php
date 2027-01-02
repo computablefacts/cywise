@@ -148,8 +148,8 @@ if (empty(\$alert->cve_id)) {
             ->where('is_monitored', true)
             ->when($assetId, fn($query, $assetId) => $query->where('id', $assetId))
             ->when($asset, fn($q, $asset) => $q->where(fn($q) => $q->whereLike('am_assets.tld', '%' . Str::lower($asset) . '%')->orWhereLike('am_assets.asset', '%' . Str::lower($asset) . '%')))
-            ->when($tags && count($tags) > 0, function ($q) use ($tags) {
-                $q->whereHas('tags', function ($sub) use ($tags) {
+            ->when($tags && count($tags) > 0, function ($q) use ($tags): void {
+                $q->whereHas('tags', function ($sub) use ($tags): void {
                     $sub->whereIn('tag', $tags);
                 });
             })
@@ -177,7 +177,7 @@ if (empty(\$alert->cve_id)) {
 
         // Map alerts to include asset string for timeline (AbstractTimelineController expect this)
         $assetsById = $assets->keyBy('id');
-        $alerts->each(function (Alert $alert) use ($assetsById) {
+        $alerts->each(function (Alert $alert) use ($assetsById): void {
             $asset = $assetsById->get($alert->asset_id);
             if ($asset) {
                 $alert->asset = $asset->asset;

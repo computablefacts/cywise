@@ -105,7 +105,7 @@ class EndPortsScanListener extends AbstractListener
 
             BeginVulnsScan::dispatch($scan, $port);
         } else {
-            $ports->each(function (array $port, int $pos) use ($asset, $scan) {
+            $ports->each(function (array $port, int $pos) use ($asset, $scan): void {
 
                 $hostname = $port['hostname'] ?? null;
                 $ip = $port['ip'] ?? null;

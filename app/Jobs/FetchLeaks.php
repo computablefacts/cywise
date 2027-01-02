@@ -34,7 +34,7 @@ class FetchLeaks implements ShouldQueue
         Tenant::all()
             ->map(fn(Tenant $tenant) => User::where('tenant_id', $tenant->id)->orderBy('created_at')->first())
             ->filter(fn(?User $user) => isset($user))
-            ->each(function (User $user) {
+            ->each(function (User $user): void {
 
                 $user->actAs();
 

@@ -12,7 +12,7 @@ class RecentEventsSeeder extends Seeder
     public function run(): void
     {
         $servers = RecentEventsHelper::findOrCreateServers(3);
-        $servers->map(function ($server) {
+        $servers->map(function ($server): void {
             $this->call(RecentLoginOrLogoutEventsSeeder::class, true, ['serverId' => $server->id, 'count' => 10]);
             $this->call(RecentAuthorizedKeyEventsSeeder::class, true, ['serverId' => $server->id, 'count' => 10]);
             $this->call(RecentUserSshKeyEventsSeeder::class, true, ['serverId' => $server->id, 'count' => 10]);

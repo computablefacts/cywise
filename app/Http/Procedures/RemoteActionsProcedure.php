@@ -161,7 +161,7 @@ class RemoteActionsProcedure extends Procedure
         $user = $request->user();
 
         RemoteAction::where('id', $params['action_id'])
-            ->where(function ($query) use ($user) {
+            ->where(function ($query) use ($user): void {
                 if (!$user->isCywiseAdmin()) {
                     $query->whereIn('created_by', User::where('tenant_id', $user->tenant_id)->pluck('id'));
                 }

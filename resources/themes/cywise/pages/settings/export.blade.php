@@ -100,7 +100,7 @@
             $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
             
             // Return as download
-            return response()->streamDownload(function () use ($json) {
+            return response()->streamDownload(function () use ($json): void {
                 echo $json;
             }, $filename, [
                 'Content-Type' => 'application/json',

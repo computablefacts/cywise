@@ -9,7 +9,7 @@ use App\Models\YnhServer;
 
 // ─── monitorLinuxServer ───────────────────────────────────────────────────────
 
-test('monitorLinuxServer returns a bash script', function () {
+test('monitorLinuxServer returns a bash script', function (): void {
     $user = User::factory()->create(['performa_domain' => null]);
     $server = YnhServer::factory()->for($user, 'user')->create([
         'platform' => OsqueryPlatformEnum::LINUX,
@@ -20,7 +20,7 @@ test('monitorLinuxServer returns a bash script', function () {
     expect($script)->toStartWith('#!/bin/bash');
 });
 
-test('monitorLinuxServer contains the server secret', function () {
+test('monitorLinuxServer contains the server secret', function (): void {
     $user = User::factory()->create(['performa_domain' => null]);
     $server = YnhServer::factory()->for($user, 'user')->create([
         'platform' => OsqueryPlatformEnum::LINUX,
@@ -31,7 +31,7 @@ test('monitorLinuxServer contains the server secret', function () {
     expect($script)->toContain($server->secret);
 });
 
-test('monitorLinuxServer contains the app url', function () {
+test('monitorLinuxServer contains the app url', function (): void {
     $user = User::factory()->create(['performa_domain' => null]);
     $server = YnhServer::factory()->for($user, 'user')->create([
         'platform' => OsqueryPlatformEnum::LINUX,
@@ -42,7 +42,7 @@ test('monitorLinuxServer contains the app url', function () {
     expect($script)->toContain(app_url());
 });
 
-test('monitorLinuxServer installs the OSSEC policy agent and its daily pilot cron', function () {
+test('monitorLinuxServer installs the OSSEC policy agent and its daily pilot cron', function (): void {
     config(['towerify.ossec.pilot_policy_uid' => 'cywise_ossec_unix']);
     $user = User::factory()->create(['performa_domain' => null]);
     $server = YnhServer::factory()->for($user, 'user')->create([
@@ -61,7 +61,7 @@ test('monitorLinuxServer installs the OSSEC policy agent and its daily pilot cro
         ->not->toContain('{ossec_evaluator}');
 });
 
-test('Linux LogAlert configuration monitors OSSEC results', function () {
+test('Linux LogAlert configuration monitors OSSEC results', function (): void {
     $user = User::factory()->create();
     $server = YnhServer::factory()->for($user, 'user')->create([
         'platform' => OsqueryPlatformEnum::LINUX,
@@ -73,7 +73,7 @@ test('Linux LogAlert configuration monitors OSSEC results', function () {
         ->toContain('/var/log/cywise/ossec-results.log');
 });
 
-test('monitorLinuxServer does not contain performa section when user has no performa domain', function () {
+test('monitorLinuxServer does not contain performa section when user has no performa domain', function (): void {
     $user = User::factory()->create(['performa_domain' => null]);
     $server = YnhServer::factory()->for($user, 'user')->create([
         'platform' => OsqueryPlatformEnum::LINUX,
@@ -84,7 +84,7 @@ test('monitorLinuxServer does not contain performa section when user has no perf
     expect($script)->not->toContain('performa-satellite');
 });
 
-test('monitorLinuxServer contains performa install section when user has a performa domain', function () {
+test('monitorLinuxServer contains performa install section when user has a performa domain', function (): void {
     $user = User::factory()->create(['performa_domain' => 'performa.example.com']);
     $server = YnhServer::factory()->for($user, 'user')->create([
         'platform' => OsqueryPlatformEnum::LINUX,
@@ -98,7 +98,7 @@ test('monitorLinuxServer contains performa install section when user has a perfo
 
 // ─── monitorWindowsServer ─────────────────────────────────────────────────────
 
-test('monitorWindowsServer returns a powershell script', function () {
+test('monitorWindowsServer returns a powershell script', function (): void {
     $user = User::factory()->create(['performa_domain' => null]);
     $server = YnhServer::factory()->for($user, 'user')->create([
         'name' => 'my-windows-server',
@@ -110,7 +110,7 @@ test('monitorWindowsServer returns a powershell script', function () {
     expect($script)->toContain('CreateOrUpdate-ScheduledTask');
 });
 
-test('monitorWindowsServer contains the server secret', function () {
+test('monitorWindowsServer contains the server secret', function (): void {
     $user = User::factory()->create(['performa_domain' => null]);
     $server = YnhServer::factory()->for($user, 'user')->create([
         'platform' => OsqueryPlatformEnum::WINDOWS,
@@ -121,7 +121,7 @@ test('monitorWindowsServer contains the server secret', function () {
     expect($script)->toContain($server->secret);
 });
 
-test('monitorWindowsServer contains the app url', function () {
+test('monitorWindowsServer contains the app url', function (): void {
     $user = User::factory()->create(['performa_domain' => null]);
     $server = YnhServer::factory()->for($user, 'user')->create([
         'platform' => OsqueryPlatformEnum::WINDOWS,
@@ -132,7 +132,7 @@ test('monitorWindowsServer contains the app url', function () {
     expect($script)->toContain(app_url());
 });
 
-test('monitorWindowsServer does not contain performa section when user has no performa domain', function () {
+test('monitorWindowsServer does not contain performa section when user has no performa domain', function (): void {
     $user = User::factory()->create(['performa_domain' => null]);
     $server = YnhServer::factory()->for($user, 'user')->create([
         'platform' => OsqueryPlatformEnum::WINDOWS,
@@ -143,7 +143,7 @@ test('monitorWindowsServer does not contain performa section when user has no pe
     expect($script)->not->toContain('performa-satellite-win-x64.exe');
 });
 
-test('monitorWindowsServer contains performa install section when user has a performa domain', function () {
+test('monitorWindowsServer contains performa install section when user has a performa domain', function (): void {
     $user = User::factory()->create(['performa_domain' => 'performa.example.com']);
     $server = YnhServer::factory()->for($user, 'user')->create([
         'name' => 'my-windows-server',
@@ -161,7 +161,7 @@ test('monitorWindowsServer contains performa install section when user has a per
 
 // ─── monitorLocalMetricsWindows ───────────────────────────────────────────────
 
-test('monitorLocalMetricsWindows returns a powershell script with expected functions', function () {
+test('monitorLocalMetricsWindows returns a powershell script with expected functions', function (): void {
     $user = User::factory()->create(['performa_domain' => null]);
     $server = YnhServer::factory()->for($user, 'user')->create([
         'platform' => OsqueryPlatformEnum::WINDOWS,

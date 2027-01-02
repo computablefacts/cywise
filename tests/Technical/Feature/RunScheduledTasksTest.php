@@ -30,7 +30,7 @@ class RunScheduledTasksTest extends TestCaseWithDb
         // Mock CyberBuddyProcedure
         $this->instance(
             CyberBuddyProcedure::class,
-            Mockery::mock(CyberBuddyProcedure::class, function (MockInterface $mock) {
+            Mockery::mock(CyberBuddyProcedure::class, function (MockInterface $mock): void {
                 $mock->shouldReceive('ask')->andReturn(['html' => 'Task result']);
             })
         );
@@ -59,7 +59,7 @@ class RunScheduledTasksTest extends TestCaseWithDb
 
         $this->instance(
             CyberBuddyProcedure::class,
-            Mockery::mock(CyberBuddyProcedure::class, function (MockInterface $mock) {
+            Mockery::mock(CyberBuddyProcedure::class, function (MockInterface $mock): void {
                 $mock->shouldReceive('ask')->andReturn(['html' => 'Task result']);
             })
         );

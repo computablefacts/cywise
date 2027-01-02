@@ -20,7 +20,7 @@ trait HasTenant
     protected static function booted()
     {
         parent::booted();
-        static::addGlobalScope('tenant_scope', function (Builder $builder) {
+        static::addGlobalScope('tenant_scope', function (Builder $builder): void {
 
             $user = Auth::user();
             $tenantId = $user?->tenant_id;

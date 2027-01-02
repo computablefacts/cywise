@@ -19,7 +19,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::create('cb_traces', function (Blueprint $table) {
+        Schema::create('cb_traces', function (Blueprint $table): void {
             $table->id();
             $table->string('thread_id')->nullable()->index();
             $table->text('input');

@@ -158,7 +158,7 @@ class ChunksProcedure extends Procedure
             ->join('cb_files', 'cb_files.id', 'cb_chunks.file_id')
             ->where('cb_chunks.is_deleted', false)
             ->where('cb_collections.is_deleted', false)
-            ->where(function (Builder $query) use ($user) {
+            ->where(function (Builder $query) use ($user): void {
                 $query->where('cb_collections.name', "privcol{$user->id}")
                     ->orWhere('cb_collections.name', 'not like', "privcol%");
             });

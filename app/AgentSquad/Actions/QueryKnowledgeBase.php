@@ -243,7 +243,7 @@ class QueryKnowledgeBase extends AbstractAction
     {
         return \App\Models\Collection::query()
             ->where('cb_collections.is_deleted', false)
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->where('cb_collections.name', 'like', "%lgen") // see YnhFramework::collectionName
                 ->orWhere('cb_collections.name', 'not like', '%lg%');
             })
@@ -257,7 +257,7 @@ class QueryKnowledgeBase extends AbstractAction
     {
         return \App\Models\Collection::query()
             ->where('cb_collections.is_deleted', false)
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->where('cb_collections.name', 'like', "%lgfr") // see YnhFramework::collectionName
                 ->orWhere('cb_collections.name', 'not like', '%lg%');
             })

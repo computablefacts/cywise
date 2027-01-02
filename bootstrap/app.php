@@ -34,7 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // channels: __DIR__.'/../routes/channels.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware) {
+    ->withMiddleware(function (Middleware $middleware): void {
 
         // Global Middlewares (used for all requests)
         $middleware->trustProxies(
@@ -99,7 +99,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withEvents(false)
     // Enable discovery in Console\Commands
     ->withCommands()
-    ->withSchedule(function (Schedule $schedule) {
+    ->withSchedule(function (Schedule $schedule): void {
         $schedule->job(new Cleanup())->everyFifteenMinutes();
         $schedule->job(new DownloadDebianSecurityBugTracker())->daily();
         $schedule->command('telescope:prune --hours=48')->daily();
@@ -144,6 +144,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // Health Check history cleaning
         $schedule->command('model:prune', ['--model' => [\Spatie\Health\Models\HealthCheckResultHistoryItem::class]])->daily();
     })
-    ->withExceptions(function (Exceptions $exceptions) {
+    ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();

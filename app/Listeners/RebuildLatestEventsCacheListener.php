@@ -24,7 +24,7 @@ class RebuildLatestEventsCacheListener extends AbstractListener
         $server = $event->server;
 
         // For each event type, update the cache of the latest events
-        YnhOsquery::select('name')->whereNotIn('name', ['socket_events', 'listening_ports']/** see ComputeIoc */)->distinct()->pluck('name')->each(function (string $name) use ($server) {
+        YnhOsquery::select('name')->whereNotIn('name', ['socket_events', 'listening_ports']/** see ComputeIoc */)->distinct()->pluck('name')->each(function (string $name) use ($server): void {
 
             Log::debug("Updating cache for server {$server->name} and event type {$name}");
 
@@ -34,7 +34,7 @@ class RebuildLatestEventsCacheListener extends AbstractListener
                 ->orderBy('calendar_time', 'desc')
                 ->limit(1000)
                 ->get()
-                ->each(function (YnhOsquery $event) use ($server) {
+                ->each(function (YnhOsquery $event) use ($server): void {
                     YnhOsqueryLatestEvent::updateOrCreate([
                         'ynh_server_id' => $server->id,
                         'ynh_osquery_id' => $event->id,
@@ -61,7 +61,7 @@ class RebuildLatestEventsCacheListener extends AbstractListener
             Log::debug("{$added} events added to cache. {$deleted} events removed from cache.");
 
             // Remove out of scope events
-            DB::transaction(function () use ($server, $name) {
+            DB::transaction(function () use ($server, $name): void {
                 YnhOsqueryLatestEvent::where('ynh_server_id', $server->id)
                     ->where('event_name', $name)
                     ->where('updated', false)

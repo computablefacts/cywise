@@ -22,7 +22,7 @@ class ScanFactory extends Factory
 
     public function configure(): static
     {
-        return $this->afterCreating(function (Scan $scan) {
+        return $this->afterCreating(function (Scan $scan): void {
             if ($scan->ports_scan_id) {
                 $asset = $scan->asset;
                 $asset->next_scan_id = $scan->ports_scan_id;

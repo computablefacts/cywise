@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('telescope_entries_tags', function (Blueprint $table) {
+        Schema::table('telescope_entries_tags', function (Blueprint $table): void {
             $table->foreign(['entry_uuid'])->references(['uuid'])->on('telescope_entries')->onUpdate('restrict')->onDelete('cascade');
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('telescope_entries_tags', function (Blueprint $table) {
+        Schema::table('telescope_entries_tags', function (Blueprint $table): void {
             $table->dropForeign('telescope_entries_tags_entry_uuid_foreign');
         });
     }

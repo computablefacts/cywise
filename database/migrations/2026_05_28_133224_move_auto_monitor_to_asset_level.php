@@ -11,13 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             if (Schema::hasColumn('users', 'auto_monitor_new_assets')) {
                 $table->dropColumn('auto_monitor_new_assets');
             }
         });
 
-        Schema::table('am_assets', function (Blueprint $table) {
+        Schema::table('am_assets', function (Blueprint $table): void {
             $table->boolean('auto_monitor_new_subdomains')->default(true)->after('is_monitored');
         });
     }
@@ -27,11 +27,11 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('am_assets', function (Blueprint $table) {
+        Schema::table('am_assets', function (Blueprint $table): void {
             $table->dropColumn('auto_monitor_new_subdomains');
         });
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             if (!Schema::hasColumn('users', 'auto_monitor_new_assets')) {
                 $table->boolean('auto_monitor_new_assets')->default(true)->after('gets_audit_report');
             }

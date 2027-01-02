@@ -28,7 +28,7 @@ class DeleteEmbeddedChunks implements ShouldQueue
     {
         File::where('is_deleted', true)
             ->get()
-            ->each(function (File $file) {
+            ->each(function (File $file): void {
                 if ($file->chunks()->count() <= 0) {
                     $file->delete(); // when all chunks have been deleted, delete the file
                 } else {
@@ -37,13 +37,13 @@ class DeleteEmbeddedChunks implements ShouldQueue
             });
         Collection::where('is_deleted', true)
             ->get()
-            ->each(function (Collection $collection) {
+            ->each(function (Collection $collection): void {
                 $collection->chunks()->get()->each(fn(Chunk $chunk) => $chunk->unsearchable());
                 $collection->delete(); // cascade delete on files and chunks
             });
         Collection::where('is_deleted', false)
             ->get()
-            ->each(function (Collection $collection) {
+            ->each(function (Collection $collection): void {
 
                 // delete chunks that have not been sent to the vector database
                 $collection->chunks()
@@ -61,7 +61,7 @@ class DeleteEmbeddedChunks implements ShouldQueue
                 $collection->chunks()
                     ->where('is_embedded', true)
                     ->where('is_deleted', true)
-                    ->chunk(500, function ($chunks) use ($collection) {
+                    ->chunk(500, function ($chunks) use ($collection): void {
 
                         $files = [];
                         $uids = [];

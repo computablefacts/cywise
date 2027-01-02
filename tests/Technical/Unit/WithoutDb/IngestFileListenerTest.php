@@ -2,7 +2,7 @@
 
 use App\Listeners\IngestFileListener;
 
-test('ingest file listener truncates oversized chunk text', function () {
+test('ingest file listener truncates oversized chunk text', function (): void {
     $listener = new IngestFileListener();
     $method = new \ReflectionMethod(IngestFileListener::class, 'truncateChunkText');
     $method->setAccessible(true);
@@ -14,7 +14,7 @@ test('ingest file listener truncates oversized chunk text', function () {
         ->and($truncated)->toBe(str_repeat('a', 4999));
 });
 
-test('ingest file listener keeps chunk text unchanged when short enough', function () {
+test('ingest file listener keeps chunk text unchanged when short enough', function (): void {
     $listener = new IngestFileListener();
     $method = new \ReflectionMethod(IngestFileListener::class, 'truncateChunkText');
     $method->setAccessible(true);

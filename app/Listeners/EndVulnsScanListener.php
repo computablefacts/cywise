@@ -134,7 +134,7 @@ class EndVulnsScanListener extends AbstractListener
         $port->save();
 
         $tags = collect($task['tags'] ?? []);
-        $tags->each(function (string $label) use ($port) {
+        $tags->each(function (string $label) use ($port): void {
             $port->tags()->create(['tag' => Str::lower($label)]);
         });
 
@@ -158,7 +158,7 @@ class EndVulnsScanListener extends AbstractListener
             ->filter(fn(array $data) => isset($data['alerts']) && count($data['alerts']))
             ->flatMap(fn(array $data) => $data['alerts'])
             ->filter(fn(array|string $alert) => is_array($alert))
-            ->each(function (array $alert) use ($scan, $port, $asset, $users) {
+            ->each(function (array $alert) use ($scan, $port, $asset, $users): void {
                 try {
                     $type = Str::trim($alert['type']);
 
@@ -228,7 +228,7 @@ class EndVulnsScanListener extends AbstractListener
             ->filter(fn(array $data) => isset($data['tool']) && $data['tool'] === 'splash' && isset($data['rawOutput']) && $data['rawOutput'])
             ->map(fn(array $data) => json_decode($data['rawOutput'], true))
             ->filter(fn(array $screenshot) => !empty($screenshot['png']))
-            ->each(function (array $screenshot) use ($port) {
+            ->each(function (array $screenshot) use ($port): void {
                 try {
                     $port->screenshot()->create([
                         'port_id' => $port->id,
@@ -243,7 +243,7 @@ class EndVulnsScanListener extends AbstractListener
 
     private function markScanAsCompleted(Scan $scan): void
     {
-        DB::transaction(function () use ($scan) {
+        DB::transaction(function () use ($scan): void {
 
             $scan->vulns_scan_ends_at = Carbon::now();
             $scan->save();

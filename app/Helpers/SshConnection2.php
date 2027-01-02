@@ -75,7 +75,7 @@ class SshConnection2
             $this->newTrace(SshTraceStateEnum::IN_PROGRESS, "Executing command '{$command}'...");
             $ssh = $this->sshKeyPair()->newSshConnection($this->ip(), $this->port(), $this->username());
             $ssh->setTimeout(1800); // Avoid timeout for long command/script. See: https://github.com/phpseclib/phpseclib/issues/1003#issuecomment-228605935
-            $isOk = $ssh->exec($command, function ($str) use (&$output) {
+            $isOk = $ssh->exec($command, function ($str) use (&$output): void {
                 $output[] = trim($str);
             });
             if ($isOk) {

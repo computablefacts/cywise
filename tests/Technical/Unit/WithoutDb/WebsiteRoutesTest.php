@@ -5,7 +5,7 @@ use App\Services\PricingContent;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Wave\Plan;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $content = $this->mock(BlogContent::class);
     $content->shouldReceive('categories')->andReturn(collect());
     $content->shouldReceive('homePosts')->andReturn(collect());
@@ -26,7 +26,7 @@ beforeEach(function () {
     ]));
 });
 
-it('renders website SEO metadata', function () {
+it('renders website SEO metadata', function (): void {
     $this->get('/solutions')
         ->assertOk()
         ->assertSee('rel="canonical"', false)
@@ -37,7 +37,7 @@ it('renders website SEO metadata', function () {
         ->assertDontSee('website-v2/styles.css', false);
 });
 
-it('keeps blog quotes readable', function () {
+it('keeps blog quotes readable', function (): void {
     $prose = file_get_contents(resource_path('themes/cywise/components/site/prose.blade.php'));
 
     expect($prose)
@@ -45,7 +45,7 @@ it('keeps blog quotes readable', function () {
         ->toContain('ui:[&_blockquote]:text-ink');
 });
 
-it('renders localized website copy', function () {
+it('renders localized website copy', function (): void {
     $this->get('/en')
         ->assertOk()
         ->assertSee('Cywise helps companies identify exposed assets', false)
@@ -61,11 +61,11 @@ it('renders localized website copy', function () {
         ->assertDontSee('Create a PSSI', false);
 });
 
-it('renders the login page', function () {
+it('renders the login page', function (): void {
     $this->get('/auth/login')->assertOk();
 });
 
-it('connects pricing plans to billing', function () {
+it('connects pricing plans to billing', function (): void {
     $this->get('/pricing')
         ->assertOk()
         ->assertSee('Essentiel', false)
@@ -83,7 +83,7 @@ it('connects pricing plans to billing', function () {
         ->assertSee('€3,000+', false);
 });
 
-it('brands the header and footer with the wordmark and severity strip', function () {
+it('brands the header and footer with the wordmark and severity strip', function (): void {
     $header = file_get_contents(resource_path('themes/cywise/partials/website-v2/header.blade.php'));
     $footer = file_get_contents(resource_path('themes/cywise/partials/website-v2/footer.blade.php'));
 
@@ -95,7 +95,7 @@ it('brands the header and footer with the wordmark and severity strip', function
         ->toContain('<x-site.strip reverse/>');
 });
 
-it('keeps blog cards visual without a cover image', function () {
+it('keeps blog cards visual without a cover image', function (): void {
     $posts = file_get_contents(resource_path('themes/cywise/partials/website-v2/posts-loop.blade.php'));
 
     expect($posts)
@@ -103,7 +103,7 @@ it('keeps blog cards visual without a cover image', function () {
         ->toContain('<x-site.strip/>');
 });
 
-it('gives every solution tone a card edge colour', function () {
+it('gives every solution tone a card edge colour', function (): void {
     $card = file_get_contents(resource_path('themes/cywise/components/site/edge-card.blade.php'));
 
     foreach (['critical', 'medium', 'low', 'info', 'ink', 'line'] as $tone) {
@@ -111,7 +111,7 @@ it('gives every solution tone a card edge colour', function () {
     }
 });
 
-it('serves public changelogs with the website layout', function () {
+it('serves public changelogs with the website layout', function (): void {
     $pages = [
         resource_path('themes/cywise/pages/changelog/index.blade.php'),
         resource_path('themes/cywise/pages/changelog/[.Wave.Changelog].blade.php'),
@@ -130,7 +130,7 @@ it('serves public changelogs with the website layout', function () {
     }
 });
 
-it('renders public website pages', function (string $path) {
+it('renders public website pages', function (string $path): void {
     $this->get($path)->assertOk();
 })->with([
     '/',

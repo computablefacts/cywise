@@ -285,7 +285,7 @@ class ProcessIncomingEmails implements ShouldQueue
                 $collection = $this->getOrCreateCollection("privcol{$user->id}", 0);
 
                 if ($collection) { // TODO : move to privcol{user_id} ?
-                    $message->attachments()->each(function (Attachment $attachment) use ($user, $collection) {
+                    $message->attachments()->each(function (Attachment $attachment) use ($user, $collection): void {
                         if (!$attachment->save("/tmp/")) {
                             self::createNote($user, "Attachment {$attachment->filename} could not be added to {$collection->name}.", "An error occurred.");
                             Log::error("Attachment {$attachment->name} could not be saved!");

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('am_honeypots_events', function (Blueprint $table) {
+        Schema::create('am_honeypots_events', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->unsignedBigInteger('honeypot_id')->index('am_honeypots_events_honeypot_id_foreign');

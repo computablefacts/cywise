@@ -75,8 +75,8 @@ These credentials enable the user to log in to the website {{ \$leak['website'] 
             ->when($user->customer_id, fn($query, $customerId) => $query->where('users.customer_id', $customerId))
             ->when($assetId, fn($q, $id) => $q->where('am_assets.id', $id))
             ->when($asset, fn($q, $asset) => $q->where(fn($q) => $q->whereLike('am_assets.tld', '%' . Str::lower($asset) . '%')->orWhereLike('am_assets.asset', '%' . Str::lower($asset) . '%')))
-            ->when($tags && count($tags) > 0, function ($q) use ($tags) {
-                $q->whereHas('tags', function ($sub) use ($tags) {
+            ->when($tags && count($tags) > 0, function ($q) use ($tags): void {
+                $q->whereHas('tags', function ($sub) use ($tags): void {
                     $sub->whereIn('tag', $tags);
                 });
             })
@@ -97,7 +97,7 @@ These credentials enable the user to log in to the website {{ \$leak['website'] 
 
         Log::debug("{$leaks->count()} leaks found.");
 
-        $leaks->each(function (array $leak) use ($user) {
+        $leaks->each(function (array $leak) use ($user): void {
             $leak['created_by'] = $user->id;
             $leak['website'] = Str::limit($leak['website'], 191, '');
             $leak['email'] = Str::limit($leak['email'], 191, '');
@@ -111,7 +111,7 @@ These credentials enable the user to log in to the website {{ \$leak['website'] 
         return [
             'leaks' => Leak::query()
                 ->when($createdAtOrAfter, fn($query, $date) => $query->where('created_at', '>=', $date))
-                ->when($assetId || $asset || ($tags && count($tags) > 0), function ($query) use ($tlds) {
+                ->when($assetId || $asset || ($tags && count($tags) > 0), function ($query) use ($tlds): void {
                     if (count($tlds) <= 0) {
                         $query->whereRaw('1=0');
                     } else {

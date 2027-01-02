@@ -9,7 +9,7 @@ use App\Models\AssetTagHash;
 use App\Models\Port;
 use App\Models\Scan;
 
-test('asset global scope filters by created_by user tenant', function () {
+test('asset global scope filters by created_by user tenant', function (): void {
     asTenant1User();
     Asset::factory()->create();
 
@@ -21,16 +21,16 @@ test('asset global scope filters by created_by user tenant', function () {
     expect(Asset::count())->toBe(1);
 });
 
-test('asset scope filters by customer_id when present', function () {})->todo('We should remove customer_id');
+test('asset scope filters by customer_id when present', function (): void {})->todo('We should remove customer_id');
 
-test('asset created_by relationship returns correct user', function () {
+test('asset created_by relationship returns correct user', function (): void {
     asTenant1User();
     $asset = Asset::factory()->create();
 
     expect($asset->createdBy->id)->toBe(tenant1User()->id);
 });
 
-test('users with the same tenant see all assets', function () {
+test('users with the same tenant see all assets', function (): void {
     asTenant1User();
     $asset1 = Asset::factory()->create();
     asTenant1User2();
@@ -44,7 +44,7 @@ test('users with the same tenant see all assets', function () {
     expect(Asset::count())->toBe(2);
 });
 
-test("shared assets should be with tenant's ones", function () {
+test("shared assets should be with tenant's ones", function (): void {
     // force tenant2user to be created
     asTenant2User();
     $tenant2UserEmail = tenant2User()->email;
@@ -77,7 +77,7 @@ test("shared assets should be with tenant's ones", function () {
     expect(Asset::count())->toBe(2);
 });
 
-test("shared assets should be from all users of sharing user's tenant", function () {
+test("shared assets should be from all users of sharing user's tenant", function (): void {
     // force tenant2user to be created
     asTenant2User();
     $tenant2UserEmail = tenant2User()->email;
@@ -124,7 +124,7 @@ test("shared assets should be from all users of sharing user's tenant", function
     expect(Asset::count())->toBe(2);
 });
 
-test("sharing a tag twice should not list assets twice", function () {
+test("sharing a tag twice should not list assets twice", function (): void {
     // force tenant2user to be created
     asTenant2User();
     $tenant2UserEmail = tenant2User()->email;

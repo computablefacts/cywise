@@ -5,13 +5,13 @@ use App\Models\Asset;
 use App\Rules\IsValidDomain;
 use App\Rules\IsValidIpAddress;
 
-test('asset factory makes asset instance', function () {
+test('asset factory makes asset instance', function (): void {
     $asset = Asset::factory()->make();
 
     expect($asset)->toBeInstanceOf(Asset::class);
 });
 
-test('asset factory makes asset with attributes', function () {
+test('asset factory makes asset with attributes', function (): void {
     $asset = Asset::factory()->make([
         'asset' => 'mydomain.com',
         'type' => AssetTypesEnum::DNS,
@@ -21,7 +21,7 @@ test('asset factory makes asset with attributes', function () {
         ->and($asset->type)->toBe(AssetTypesEnum::DNS);
 });
 
-test('asset factory makes asset with right type', function (string $assetValue, AssetTypesEnum $expectedType) {
+test('asset factory makes asset with right type', function (string $assetValue, AssetTypesEnum $expectedType): void {
     $asset = Asset::factory()->make([
         'asset' => $assetValue,
     ]);
@@ -34,7 +34,7 @@ test('asset factory makes asset with right type', function (string $assetValue, 
     'range' => ['15.24.85.0/24', AssetTypesEnum::RANGE],
 ]);
 
-test('asset factory makes DNS asset type with corresponding asset value', function () {
+test('asset factory makes DNS asset type with corresponding asset value', function (): void {
     $asset = Asset::factory()->make([
         'type' => AssetTypesEnum::DNS,
     ]);
@@ -42,7 +42,7 @@ test('asset factory makes DNS asset type with corresponding asset value', functi
     expect(IsValidDomain::test($asset->asset))->toBeTrue();
 });
 
-test('asset factory makes IP asset type with corresponding asset value', function () {
+test('asset factory makes IP asset type with corresponding asset value', function (): void {
     $asset = Asset::factory()->make([
         'type' => AssetTypesEnum::IP,
     ]);
@@ -50,7 +50,7 @@ test('asset factory makes IP asset type with corresponding asset value', functio
     expect(IsValidIpAddress::test($asset->asset))->toBeTrue();
 });
 
-test('asset factory can create and persist asset', function () {
+test('asset factory can create and persist asset', function (): void {
     asTenant1User();
     $asset = Asset::factory()->create();
 
@@ -58,7 +58,7 @@ test('asset factory can create and persist asset', function () {
         ->and($asset->exists)->toBeTrue();
 });
 
-test('asset factory can create multiple assets', function () {
+test('asset factory can create multiple assets', function (): void {
     asTenant1User();
     $assets = Asset::factory()->count(3)->create();
 
@@ -66,13 +66,13 @@ test('asset factory can create multiple assets', function () {
         ->each->toBeInstanceOf(Asset::class);
 });
 
-it('creates a monitored asset', function () {
+it('creates a monitored asset', function (): void {
     $alert = Asset::factory()->monitored()->create();
 
     expect($alert->is_monitored)->toBeTrue();
 });
 
-it('creates an unmonitored asset', function () {
+it('creates an unmonitored asset', function (): void {
     $alert = Asset::factory()->unmonitored()->create();
 
     expect($alert->is_monitored)->toBeFalse();

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('ynh_osquery_latest_events', function (Blueprint $table) {
+        Schema::create('ynh_osquery_latest_events', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->dateTime('calendar_time')->index();

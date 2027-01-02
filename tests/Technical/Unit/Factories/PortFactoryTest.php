@@ -3,7 +3,7 @@
 use App\Models\Port;
 use App\Models\Scan;
 
-it('creates a port with default attributes', function () {
+it('creates a port with default attributes', function (): void {
     $port = Port::factory()->create();
 
     expect($port)->toBeInstanceOf(Port::class)
@@ -14,48 +14,48 @@ it('creates a port with default attributes', function () {
         ->and($port->protocol)->toBeIn(['tcp', 'udp']);
 });
 
-it('creates a port with a specific scan', function () {
+it('creates a port with a specific scan', function (): void {
     $scan = Scan::factory()->create();
     $port = Port::factory()->create(['scan_id' => $scan->id]);
 
     expect($port->scan_id)->toBe($scan->id);
 });
 
-it('creates a port with custom hostname', function () {
+it('creates a port with custom hostname', function (): void {
     $hostname = 'example.com';
     $port = Port::factory()->create(['hostname' => $hostname]);
 
     expect($port->hostname)->toBe($hostname);
 });
 
-it('creates a port with custom ip', function () {
+it('creates a port with custom ip', function (): void {
     $ip = '192.168.1.1';
     $port = Port::factory()->create(['ip' => $ip]);
 
     expect($port->ip)->toBe($ip);
 });
 
-it('creates a port with custom port number', function () {
+it('creates a port with custom port number', function (): void {
     $portNumber = 8080;
     $port = Port::factory()->create(['port' => $portNumber]);
 
     expect($port->port)->toBe($portNumber);
 });
 
-it('creates a port with tcp protocol', function () {
+it('creates a port with tcp protocol', function (): void {
     $port = Port::factory()->create(['protocol' => 'tcp']);
 
     expect($port->protocol)->toBe('tcp');
 });
 
-it('creates multiple ports', function () {
+it('creates multiple ports', function (): void {
     $ports = Port::factory()->count(3)->create();
 
     expect($ports)->toHaveCount(3)
         ->each->toBeInstanceOf(Port::class);
 });
 
-it('creates an http port', function () {
+it('creates an http port', function (): void {
     $port = Port::factory()->http()->create();
 
     expect($port->port)->toBe(80)
@@ -63,7 +63,7 @@ it('creates an http port', function () {
         ->and($port->ssl)->toBe(false);
 });
 
-it('creates an https port', function () {
+it('creates an https port', function (): void {
     $port = Port::factory()->https()->create();
 
     expect($port->port)->toBe(443)

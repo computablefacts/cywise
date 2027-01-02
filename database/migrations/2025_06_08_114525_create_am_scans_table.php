@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('am_scans', function (Blueprint $table) {
+        Schema::create('am_scans', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->string('ports_scan_id')->nullable()->index();

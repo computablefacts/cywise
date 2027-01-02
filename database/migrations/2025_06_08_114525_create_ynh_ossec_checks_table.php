@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('ynh_ossec_checks', function (Blueprint $table) {
+        Schema::create('ynh_ossec_checks', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->unsignedBigInteger('ynh_ossec_policy_id')->index('ynh_ossec_checks_ynh_ossec_policy_id_foreign');

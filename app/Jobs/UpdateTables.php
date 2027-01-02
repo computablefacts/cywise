@@ -31,7 +31,7 @@ class UpdateTables implements ShouldQueue
     {
         Table::where('updatable', true)
             ->get()
-            ->each(function (Table $table) {
+            ->each(function (Table $table): void {
 
                 /** @var User $user */
                 $user = User::findOrFail($table->created_by);
@@ -43,7 +43,7 @@ class UpdateTables implements ShouldQueue
                     return SqlAssistant::normalizeTableName($file) === $table->name;
                 })->filter(function ($file) use ($disk, $table) {
                     return (!$table->finished_at || Carbon::createFromTimestamp($disk->lastModified($file))->isAfter($table->finished_at));
-                })->each(function ($file) use ($user, $table) {
+                })->each(function ($file) use ($user, $table): void {
 
                     $credentials = $table->credentials;
                     $copy = $table->copied;

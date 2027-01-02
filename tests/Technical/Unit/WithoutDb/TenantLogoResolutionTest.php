@@ -3,7 +3,7 @@
 use App\Models\Tenant;
 use Illuminate\Support\Facades\Storage;
 
-test('tenant logo basename is normalized from tenant name', function () {
+test('tenant logo basename is normalized from tenant name', function (): void {
     $tenant = new Tenant([
         'name' => 'Société Générale Paris',
     ]);
@@ -12,7 +12,7 @@ test('tenant logo basename is normalized from tenant name', function () {
     expect($tenant->logoPath('png'))->toBe('tenants/logos/societe-generale-paris.png');
 });
 
-test('tenant custom logo path uses the first existing S3 asset derived from tenant name', function () {
+test('tenant custom logo path uses the first existing S3 asset derived from tenant name', function (): void {
     $tenant = new Tenant([
         'name' => 'Acme France',
     ]);
@@ -38,7 +38,7 @@ test('tenant custom logo path uses the first existing S3 asset derived from tena
     expect($tenant->customLogoPath())->toBe('tenants/logos/acme-france.png');
 });
 
-test('tenant custom logo url resolves the S3 URL when a logo exists', function () {
+test('tenant custom logo url resolves the S3 URL when a logo exists', function (): void {
     $tenant = new Tenant([
         'name' => 'Acme France',
     ]);
@@ -66,7 +66,7 @@ test('tenant custom logo url resolves the S3 URL when a logo exists', function (
     expect($tenant->customLogoUrl())->toBe('https://cdn.example.test/tenants/logos/acme-france.png');
 });
 
-test('tenant logo url falls back to the default logo when no S3 logo exists', function () {
+test('tenant logo url falls back to the default logo when no S3 logo exists', function (): void {
     $tenant = new Tenant([
         'name' => 'Missing Logo Tenant',
     ]);
@@ -85,7 +85,7 @@ test('tenant logo url falls back to the default logo when no S3 logo exists', fu
     expect($tenant->logoUrl())->toContain('/cywise/img/cywise.png');
 });
 
-test('tenant custom logo path falls back to the default image when the disk is not accessible', function () {
+test('tenant custom logo path falls back to the default image when the disk is not accessible', function (): void {
     $tenant = new Tenant([
         'name' => 'Unavailable Disk Tenant',
     ]);
@@ -99,7 +99,7 @@ test('tenant custom logo path falls back to the default image when the disk is n
     expect($tenant->hasCustomLogo())->toBeFalse();
 });
 
-test('tenant logo url falls back to the default logo when the disk is not accessible', function () {
+test('tenant logo url falls back to the default logo when the disk is not accessible', function (): void {
     $tenant = new Tenant([
         'name' => 'Unavailable Disk Tenant',
     ]);
@@ -112,7 +112,7 @@ test('tenant logo url falls back to the default logo when the disk is not access
     expect($tenant->logoUrl())->toContain('/cywise/img/cywise.png');
 });
 
-test('tenant logo url uses the custom tenant logo when one exists', function () {
+test('tenant logo url uses the custom tenant logo when one exists', function (): void {
     $tenant = new Tenant([
         'name' => 'Acme France',
     ]);

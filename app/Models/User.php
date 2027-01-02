@@ -124,7 +124,7 @@ class User extends WaveUser
         parent::boot();
 
         // Listen for the creating event of the model
-        static::creating(function ($user) {
+        static::creating(function ($user): void {
             // Check if the username attribute is empty
             if (empty($user->username)) {
                 // Use the name to generate a slugified username
@@ -133,7 +133,7 @@ class User extends WaveUser
         });
 
         // Listen for the created event of the model
-        static::created(function ($user) {
+        static::created(function ($user): void {
             // Remove all roles
             $user->syncRoles([]);
 

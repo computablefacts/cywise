@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('ynh_ossec_checks', function (Blueprint $table) {
+        Schema::table('ynh_ossec_checks', function (Blueprint $table): void {
             $table->foreign(['ynh_ossec_policy_id'])->references(['id'])->on('ynh_ossec_policies')->onUpdate('restrict')->onDelete('restrict');
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('ynh_ossec_checks', function (Blueprint $table) {
+        Schema::table('ynh_ossec_checks', function (Blueprint $table): void {
             $table->dropForeign('ynh_ossec_checks_ynh_ossec_policy_id_foreign');
         });
     }

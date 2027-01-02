@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('ynh_osquery_events_counts', function (Blueprint $table) {
+        Schema::create('ynh_osquery_events_counts', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->unsignedBigInteger('ynh_server_id')->index('ynh_osquery_events_counts_ynh_server_id_foreign');

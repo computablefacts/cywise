@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('am_screenshots', function (Blueprint $table) {
+        Schema::create('am_screenshots', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->timestamps();
             $table->longText('png');

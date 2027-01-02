@@ -11,7 +11,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('cb_traces', function (Blueprint $table) {
+        Schema::create('cb_traces', function (Blueprint $table): void {
             $table->id();
             $table->text('input');
             $table->text('output')->nullable();

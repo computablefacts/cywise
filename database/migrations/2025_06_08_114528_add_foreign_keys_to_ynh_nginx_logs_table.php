@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('ynh_nginx_logs', function (Blueprint $table) {
+        Schema::table('ynh_nginx_logs', function (Blueprint $table): void {
             $table->foreign(['from_ynh_server_id'])->references(['id'])->on('ynh_servers')->onUpdate('restrict')->onDelete('restrict');
             $table->foreign(['to_ynh_server_id'])->references(['id'])->on('ynh_servers')->onUpdate('restrict')->onDelete('restrict');
         });
@@ -22,7 +22,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('ynh_nginx_logs', function (Blueprint $table) {
+        Schema::table('ynh_nginx_logs', function (Blueprint $table): void {
             $table->dropForeign('ynh_nginx_logs_from_ynh_server_id_foreign');
             $table->dropForeign('ynh_nginx_logs_to_ynh_server_id_foreign');
         });

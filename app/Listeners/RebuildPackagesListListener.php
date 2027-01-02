@@ -88,7 +88,7 @@ class RebuildPackagesListListener extends AbstractListener
                     Log::info("{$installed->count()} packages installed");
 
                     // Save snapshot!
-                    $installed->each(function (YnhOsquery $event) use ($server, $osInfo) {
+                    $installed->each(function (YnhOsquery $event) use ($server, $osInfo): void {
 
                         $cves = YnhCve::appCves($osInfo->os, $osInfo->codename, $event->columns['name'], $event->columns['version']);
 
@@ -103,7 +103,7 @@ class RebuildPackagesListListener extends AbstractListener
                                 'cves' => [],
                             ]);
                         } else {
-                            $cves->each(function (YnhCve $cve) use ($server, $osInfo, $event, $cves) {
+                            $cves->each(function (YnhCve $cve) use ($server, $osInfo, $event, $cves): void {
                                 YnhOsqueryPackage::create([
                                     'ynh_server_id' => $server->id,
                                     'ynh_cve_id' => $cve->id,
